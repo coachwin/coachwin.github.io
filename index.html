@@ -147,6 +147,13 @@ footer{background:var(--dark);color:#8a8a8a;text-align:center;font-size:13px;pad
 .roots li{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border-radius:12px;background:var(--bg)}
 .roots li.locked span{filter:blur(5px);user-select:none}
 .roots li i{font-style:normal;flex:none}
+.fee-note{background:#fff8d6;border-radius:10px;padding:10px 14px;font-size:15px;margin:10px 0 16px}
+.step-h{font-weight:800;font-size:17px;margin:18px 0 10px;padding-top:14px;border-top:1px solid var(--line)}
+.pay-qr{display:block;width:100%;max-width:260px;margin:0 auto 6px;border-radius:14px;border:1px solid var(--line)}
+.pay-acc{text-align:center;margin:16px 0;display:flex;flex-direction:column;gap:4px}
+.pay-no{display:flex;justify-content:center;align-items:center;gap:10px;font:700 20px Inter,sans-serif;letter-spacing:.5px}
+.copy{border:1.5px solid var(--ink);background:#fff;border-radius:999px;padding:4px 12px;font:600 13px Inter,sans-serif;cursor:pointer}
+.pay-ref{background:var(--tint);border-left:4px solid var(--accent);border-radius:10px;padding:12px 14px;margin-bottom:16px;font-size:15px}
 .tip{background:#fff8d6;border-left:4px solid var(--yellow);border-radius:10px;padding:14px 16px}
 #cal{min-width:280px;height:700px;border-radius:16px;overflow:hidden;margin-top:10px}
 .booked{text-align:center;padding:30px 10px}
@@ -313,6 +320,13 @@ const CONFIG = {
     ]
   },
   calendly: "https://calendly.com/coachwin_/free_consult",
+  // consultation fee: they pay first, then the booking calendar appears
+  payment: {
+    fee: 50,                                  // RM
+    qr: "img/duitnow-qr.png",
+    bank: "Maybank", accName: "Winspire Lifestyle Hub", accNo: "5640 6154 3410",
+    whatsapp: "60162525379"                   // YOUR WhatsApp number for receipts, e.g. "60123456789" (country code, no + or spaces)
+  },
   sheetUrl: location.hostname === "localhost" ? "" : "https://script.google.com/macros/s/AKfycbyqOABqtkO-yPog_dFs5zDdUbPLC7xRf9DKAmQ2VX2q6BUnMG3gV_tEvU4DFgeYXkjb/exec",   // Google Sheet lead tracker (see README)
   coachPhoto: "img/coach.jpg",
   // client result posters in img/results/01.jpg, 02.jpg … (exported from Canva). To add one, save it as the next number and raise this count.
@@ -327,7 +341,7 @@ const TEXT = {
   en:{
     navAbout:"About me", heroEyebrow:"Free 2-minute quiz",
     heroH:"Why can't you <em>lose weight?</em>",
-    heroP:"Answer a few quick questions. See which side of your <b>Weight Loss Triangle</b> is holding you back, then book a free call to find the root cause.",
+    heroP:"Answer a few quick questions. See which side of your <b>Weight Loss Triangle</b> is holding you back, then book a one-on-one call to find the root cause.",
     start:"Start the quiz →", take:"Take the quiz →",
     tick1:"Your score on nutrition, workout and mindset", tick2:"Your weakest side, and the first thing to fix", tick3:"No diet pills, no starving",
     triEyebrow:"The Weight Loss Triangle", triH:"Weight loss stalls when one side is weak.",
@@ -340,7 +354,7 @@ const TEXT = {
     resMore:n=>`See ${n} more results`, resAlt:"Client before and after result",
     aboutEyebrow:"My story", before:"BEFORE", after:"AFTER", faqH:"Frequently asked questions",
     faq:[
-      ["Is the quiz really free?","Yes. The quiz and the consultation call are both free. On the call we look at your results together and work out what's really stopping your progress."],
+      ["Is it free?","The assessment is free. The one-on-one consultation call is RM50, and that RM50 is fully deducted from your program if you decide to join. The fee keeps my call slots for people who are serious about making a change."],
       ["What happens on the call?","It's a one-on-one WhatsApp audio call of about 30 minutes. I'll go through your eating habits, your lifestyle and the other factors behind your weight to find the root cause.<br><br>If I believe I can help, I'll walk you through how my program works. If I don't, I'll point you in the right direction. The call is also for me to make sure we're the right fit: I only take on clients I'm confident I can get results for."],
       ["How much does the program cost?","It depends on your goal and how much support you need, so I'll recommend the right option for you on the call. There's no obligation to join."],
       ["How fast will I see results?","Most clients lose 1 to 4 kg a month, depending on their starting point and how consistent they are. Many notice more energy and fewer cravings within the first few weeks."],
@@ -367,18 +381,30 @@ const TEXT = {
     rootsH:p=>`What usually causes weak ${p}`, rootsHStrong:"Where people with your score usually get stuck",
     rootsSub:"There are 4 common root causes. Everyone's mix is different, and finding yours is what the call is for.",
     bookH:n=>`Let's find your root cause, ${n}.`,
-    bookP:"Book your <b>free consultation call</b>. We'll go through your answers, find what's really behind your weight, and I'll show you how my program fixes it.",
+    bookP:"Book a <b>one-on-one consultation call</b> with me. We'll go through your answers, find what's really behind your weight, and I'll show you how my program fixes it.",
     tipH:"Start with this tip",
-    softP:"When you're ready to find the real root cause and get a plan built around you, book a free call with me.",
-    bookBtn:"Book my free call →",
+    softP:"When you're ready to find the real root cause and get a plan built around you, book a one-on-one call with me.",
+    bookBtn:"Reserve my call →",
+    feeNote:f=>`<b>RM${f} consultation fee</b>, fully deducted from your program if you join.`,
+    payStep:"Step 1 of 2: Pay the consultation fee",
+    payScan:"Scan with any banking app or e-wallet (DuitNow QR)",
+    payOr:"Or transfer to",
+    payCopy:"Copy", payCopied:"Copied ✓",
+    payRef:wa=>`In the <b>recipient reference</b>, type your WhatsApp number: <b>${wa}</b>. That's how I know the payment is yours.`,
+    payBtn:"I've paid. Send my receipt on WhatsApp",
+    payBtnNoWa:"I've paid →",
+    payMsg:(f,n,wa)=>`Hi Coach Win, I've paid RM${f} for my consultation call.\nName: ${n}\nWhatsApp: ${wa}\nReceipt attached.`,
+    calStep:"Step 2 of 2: Pick a time for your call",
+    calNote:"Your slot is confirmed once I've checked your payment. Unpaid bookings are cancelled.",
+    payPolicy:"You can reschedule once, at least 24 hours before the call. The fee isn't refunded if you miss the call.",
     disclaimer:"This quiz is for general education and isn't medical advice.",
     bookedH:n=>`You're booked, ${n}!`,
-    bookedP:"Check your email for the call details. Before we talk, think about one thing: what has stopped you from sticking with it in the past?"
+    bookedP:"Check your email for the call details. I'll confirm your slot on WhatsApp once I've checked your payment. Before we talk, think about one thing: what has stopped you from sticking with it in the past?"
   },
   ms:{
     navAbout:"Tentang saya", heroEyebrow:"Kuiz percuma 2 minit",
     heroH:"Kenapa berat anda <em>tak turun?</em>",
-    heroP:"Jawab beberapa soalan ringkas. Ketahui bahagian mana dalam <b>Segi Tiga Turun Berat</b> anda yang paling lemah, kemudian tempah panggilan percuma untuk cari punca sebenar.",
+    heroP:"Jawab beberapa soalan ringkas. Ketahui bahagian mana dalam <b>Segi Tiga Turun Berat</b> anda yang paling lemah, kemudian tempah panggilan 1-dengan-1 untuk cari punca sebenar.",
     start:"Mula kuiz →", take:"Jawab kuiz →",
     tick1:"Skor anda untuk pemakanan, senaman dan minda", tick2:"Bahagian paling lemah anda, dan apa yang perlu dibaiki dulu", tick3:"Tiada pil diet, tak perlu berlapar",
     triEyebrow:"Segi Tiga Turun Berat", triH:"Berat tersekat bila satu bahagian lemah.",
@@ -391,7 +417,7 @@ const TEXT = {
     resMore:n=>`Lihat ${n} lagi hasil`, resAlt:"Hasil sebelum dan selepas klien",
     aboutEyebrow:"Kisah saya", before:"SEBELUM", after:"SELEPAS", faqH:"Soalan yang kerap ditanya",
     faq:[
-      ["Betul ke kuiz ini percuma?","Ya. Kuiz dan panggilan konsultasi kedua-duanya percuma. Dalam panggilan itu kita semak keputusan anda bersama dan cari apa yang sebenarnya menghalang kemajuan anda."],
+      ["Adakah ia percuma?","Penilaian ini percuma. Panggilan konsultasi 1-dengan-1 dikenakan RM50, dan RM50 itu ditolak sepenuhnya daripada yuran program jika anda sertai. Yuran ini memastikan slot panggilan saya untuk mereka yang betul-betul serius mahu berubah."],
       ["Apa yang berlaku dalam panggilan?","Ia panggilan audio WhatsApp 1-dengan-1, lebih kurang 30 minit. Saya akan semak tabiat makan, gaya hidup dan faktor-faktor lain di sebalik berat anda untuk cari punca sebenar.<br><br>Kalau saya yakin saya boleh bantu, saya akan terangkan bagaimana program saya berfungsi. Kalau tidak, saya akan tunjukkan arah yang betul. Panggilan ini juga untuk saya pastikan kita sesuai bekerjasama: saya hanya ambil klien yang saya yakin boleh capai hasil."],
       ["Berapa harga program?","Ia bergantung pada matlamat anda dan berapa banyak sokongan yang anda perlukan, jadi saya akan cadangkan pilihan yang sesuai untuk anda dalam panggilan. Tiada paksaan untuk sertai."],
       ["Berapa cepat saya akan nampak hasil?","Kebanyakan klien turun 1 hingga 4 kg sebulan, bergantung pada titik permulaan dan konsistensi mereka. Ramai rasa lebih bertenaga dan kurang mengidam dalam beberapa minggu pertama."],
@@ -418,13 +444,25 @@ const TEXT = {
     rootsH:p=>`Punca biasa bahagian ${p} lemah`, rootsHStrong:"Di mana orang dengan skor macam anda biasanya tersekat",
     rootsSub:"Ada 4 punca biasa. Gabungan setiap orang berbeza, dan panggilan itulah untuk cari punca anda.",
     bookH:n=>`Jom cari punca sebenar anda, ${n}.`,
-    bookP:"Tempah <b>panggilan konsultasi percuma</b> anda. Kita akan semak jawapan anda, cari apa sebenarnya punca berat anda, dan saya tunjuk bagaimana program saya boleh baikinya.",
+    bookP:"Tempah <b>panggilan konsultasi 1-dengan-1</b> dengan saya. Kita akan semak jawapan anda, cari apa sebenarnya punca berat anda, dan saya tunjuk bagaimana program saya boleh baikinya.",
     tipH:"Mulakan dengan tip ini",
-    softP:"Bila anda dah bersedia untuk cari punca sebenar dan dapatkan pelan yang dibina khas untuk anda, tempah panggilan percuma dengan saya.",
-    bookBtn:"Tempah panggilan percuma →",
+    softP:"Bila anda dah bersedia untuk cari punca sebenar dan dapatkan pelan yang dibina khas untuk anda, tempah panggilan 1-dengan-1 dengan saya.",
+    bookBtn:"Tempah panggilan saya →",
+    feeNote:f=>`<b>Yuran konsultasi RM${f}</b>, ditolak sepenuhnya daripada yuran program jika anda sertai.`,
+    payStep:"Langkah 1 daripada 2: Bayar yuran konsultasi",
+    payScan:"Imbas dengan mana-mana aplikasi bank atau e-wallet (DuitNow QR)",
+    payOr:"Atau pindahkan ke",
+    payCopy:"Salin", payCopied:"Disalin ✓",
+    payRef:wa=>`Dalam <b>rujukan penerima</b>, taip nombor WhatsApp anda: <b>${wa}</b>. Itu cara saya tahu bayaran itu daripada anda.`,
+    payBtn:"Saya dah bayar. Hantar resit di WhatsApp",
+    payBtnNoWa:"Saya dah bayar →",
+    payMsg:(f,n,wa)=>`Hi Coach Win, saya dah bayar RM${f} untuk panggilan konsultasi.\nNama: ${n}\nWhatsApp: ${wa}\nResit dilampirkan.`,
+    calStep:"Langkah 2 daripada 2: Pilih masa panggilan anda",
+    calNote:"Slot anda disahkan selepas saya semak bayaran anda. Tempahan tanpa bayaran akan dibatalkan.",
+    payPolicy:"Anda boleh tukar masa sekali, sekurang-kurangnya 24 jam sebelum panggilan. Yuran tidak dipulangkan jika anda tidak hadir.",
     disclaimer:"Kuiz ini untuk pendidikan umum, bukan nasihat perubatan.",
     bookedH:n=>`Tempahan berjaya, ${n}!`,
-    bookedP:"Semak e-mel anda untuk butiran panggilan. Sebelum kita berbual, fikirkan satu perkara: apa yang buat anda berhenti sebelum ini?"
+    bookedP:"Semak e-mel anda untuk butiran panggilan. Saya akan sahkan slot anda di WhatsApp selepas semak bayaran. Sebelum kita berbual, fikirkan satu perkara: apa yang buat anda berhenti sebelum ini?"
   }
 };
 
@@ -557,6 +595,8 @@ const TIPS = {
    4. APP (no need to edit below)
    ===================================================== */
 const $ = id => document.getElementById(id);
+const PAY = CONFIG.payment;
+const esc = v => String(v).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const params = new URLSearchParams(location.search);
 const SRC = (params.get("src") || params.get("utm_source") ||
   (/Instagram/i.test(navigator.userAgent) ? "instagram" : /FBAN|FBAV/i.test(navigator.userAgent) ? "facebook" : /TikTok|musical_ly|Bytedance/i.test(navigator.userAgent) ? "tiktok" : "website")
@@ -833,13 +873,17 @@ function renderResult(){
     <div class="r-card" id="book">
       <h3 class="display" style="font-size:26px">${t.bookH(first)}</h3>
       <p>${t.bookP}</p>
-      <div id="cal"></div>
+      <p class="fee-note">${t.feeNote(PAY.fee)}</p>
+      <div id="pay"></div>
+      <div id="cal" style="display:none"></div>
     </div>` : `
     <div class="r-card" id="book">
       <h3>${t.tipH}</h3>
       <div class="tip">${L(TIPS[weakest])}</div>
-      <p style="margin:18px 0 14px">${t.softP}</p>
+      <p style="margin:18px 0 8px">${t.softP}</p>
+      <p class="fee-note">${t.feeNote(PAY.fee)}</p>
       <button class="btn" id="open-cal" style="width:100%">${t.bookBtn}</button>
+      <div id="pay"></div>
       <div id="cal" style="display:none"></div>
     </div>`;
 
@@ -866,6 +910,7 @@ function renderResult(){
 
   const showCal = () => {
     const el = $("cal"); el.style.display = "block"; calShown = true;
+    el.insertAdjacentHTML("beforebegin", `<div class="step-h">${t.calStep}</div><p class="small" style="margin-bottom:10px">${t.calNote}</p>`);
     const go = () => Calendly.initInlineWidget({
       // details go in the link itself: Calendly's own "prefill" option arrives too early and the form misses it
       url: CONFIG.calendly + "?" + Object.entries({ hide_gdpr_banner: 1, primary_color: "e30613", name: lead.name, email: lead.email, a1: summary })
@@ -875,8 +920,30 @@ function renderResult(){
     });
     if(window.Calendly) go(); else { const iv = setInterval(() => { if(window.Calendly){ clearInterval(iv); go(); } }, 200); }
   };
-  if(hot || calShown) { if(!hot) $("open-cal").remove(); showCal(); }
-  else $("open-cal").onclick = () => { $("open-cal").remove(); showCal(); send("book_click", { name:lead.name, whatsapp:lead.wa }); };
+  // step 1: pay. Step 2 (the calendar) appears once they say they've paid
+  const showPay = () => {
+    const waLink = PAY.whatsapp ? "https://wa.me/" + PAY.whatsapp + "?text=" + encodeURIComponent(t.payMsg(PAY.fee, lead.name, lead.wa)) : "";
+    $("pay").innerHTML = `<div class="pay">
+      <div class="step-h">${t.payStep}</div>
+      <img src="${PAY.qr}" alt="DuitNow QR: ${PAY.accName}" class="pay-qr">
+      <p class="small" style="text-align:center">${t.payScan}</p>
+      <div class="pay-acc"><span class="small">${t.payOr}</span><b>${PAY.bank} · ${PAY.accName}</b>
+        <div class="pay-no"><span id="acc-no">${PAY.accNo}</span><button class="copy" id="copy-acc">${t.payCopy}</button></div></div>
+      <div class="pay-ref">${t.payRef(esc(lead.wa))}</div>
+      ${waLink ? `<a class="btn" id="paid" href="${waLink}" target="_blank" rel="noopener" style="width:100%">${t.payBtn}</a>`
+               : `<button class="btn" id="paid" style="width:100%">${t.payBtnNoWa}</button>`}
+      <p class="small" style="margin-top:12px">${t.payPolicy}</p>
+    </div>`;
+    $("copy-acc").onclick = () => { navigator.clipboard && navigator.clipboard.writeText(PAY.accNo.replace(/\s/g,"")); $("copy-acc").textContent = t.payCopied; };
+    $("paid").addEventListener("click", () => {
+      if(calShown) return;
+      send("paid_click", { name:lead.name, whatsapp:lead.wa });
+      $("paid").classList.add("ghost");
+      showCal(); setTimeout(() => $("cal").previousElementSibling.previousElementSibling.scrollIntoView({behavior:"smooth"}), 300);
+    });
+  };
+  if(hot || calShown){ if(!hot) $("open-cal").remove(); const paid = calShown; showPay(); if(paid){ $("paid").classList.add("ghost"); showCal(); } }
+  else $("open-cal").onclick = () => { $("open-cal").remove(); showPay(); send("book_click", { name:lead.name, whatsapp:lead.wa }); };
 }
 
 // Calendly tells us when a booking is made
