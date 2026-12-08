@@ -147,6 +147,10 @@ footer{background:var(--dark);color:#8a8a8a;text-align:center;font-size:13px;pad
 .roots li{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border-radius:12px;background:var(--bg)}
 .roots li.locked span{filter:blur(5px);user-select:none}
 .roots li i{font-style:normal;flex:none}
+.price{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:4px}
+.price s{color:var(--ink2);font-size:18px}
+.price b{font:800 28px Inter,sans-serif;color:var(--accent)}
+.price-tag{background:var(--dark);color:var(--yellow);border-radius:999px;padding:3px 10px;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.5px}
 .fee-note{background:#fff8d6;border-radius:10px;padding:10px 14px;font-size:15px;margin:10px 0 16px}
 .step-h{font-weight:800;font-size:17px;margin:18px 0 10px;padding-top:14px;border-top:1px solid var(--line)}
 .pay-qr{display:block;width:100%;max-width:260px;margin:0 auto 6px;border-radius:14px;border:1px solid var(--line)}
@@ -322,7 +326,8 @@ const CONFIG = {
   calendly: "https://calendly.com/coachwin_/free_consult",
   // consultation fee: they pay first, then the booking calendar appears
   payment: {
-    fee: 50,                                  // RM
+    fee: 50,                                  // RM, first consultation
+    fullFee: 150,                             // RM, standard consultation price (only show this if you really charge it for later consultations)
     qr: "img/duitnow-qr.png",
     bank: "Maybank", accName: "Winspire Lifestyle Hub", accNo: "5640 6154 3410",
     whatsapp: "60162525379"                   // YOUR WhatsApp number for receipts, e.g. "60123456789" (country code, no + or spaces)
@@ -354,7 +359,7 @@ const TEXT = {
     resMore:n=>`See ${n} more results`, resAlt:"Client before and after result",
     aboutEyebrow:"My story", before:"BEFORE", after:"AFTER", faqH:"Frequently asked questions",
     faq:[
-      ["Is it free?","The assessment is free. The one-on-one consultation call is RM50, and that RM50 is fully deducted from your program if you decide to join. The fee keeps my call slots for people who are serious about making a change."],
+      ["Is it free?","The assessment is free. The one-on-one consultation call is normally RM150, but your first consultation is RM50, and that RM50 is fully deducted from your program if you decide to join. The fee keeps my call slots for people who are serious about making a change."],
       ["What happens on the call?","It's a one-on-one WhatsApp audio call of about 30 minutes. I'll go through your eating habits, your lifestyle and the other factors behind your weight to find the root cause.<br><br>If I believe I can help, I'll walk you through how my program works. If I don't, I'll point you in the right direction. The call is also for me to make sure we're the right fit: I only take on clients I'm confident I can get results for."],
       ["How much does the program cost?","It depends on your goal and how much support you need, so I'll recommend the right option for you on the call. There's no obligation to join."],
       ["How fast will I see results?","Most clients lose 1 to 4 kg a month, depending on their starting point and how consistent they are. Many notice more energy and fewer cravings within the first few weeks."],
@@ -385,7 +390,7 @@ const TEXT = {
     tipH:"Start with this tip",
     softP:"When you're ready to find the real root cause and get a plan built around you, book a one-on-one call with me.",
     bookBtn:"Reserve my call →",
-    feeNote:f=>`<b>RM${f} consultation fee</b>, fully deducted from your program if you join.`,
+    feeNote:(f,full)=>`<div class="price"><s>RM${full}</s> <b>RM${f}</b> <span class="price-tag">First consultation</span></div>Your RM${f} is fully deducted from your program if you join.`,
     payStep:"Step 1 of 2: Pay the consultation fee",
     payScan:"Scan with any banking app or e-wallet (DuitNow QR)",
     payOr:"Or transfer to",
@@ -417,7 +422,7 @@ const TEXT = {
     resMore:n=>`Lihat ${n} lagi hasil`, resAlt:"Hasil sebelum dan selepas klien",
     aboutEyebrow:"Kisah saya", before:"SEBELUM", after:"SELEPAS", faqH:"Soalan yang kerap ditanya",
     faq:[
-      ["Adakah ia percuma?","Penilaian ini percuma. Panggilan konsultasi 1-dengan-1 dikenakan RM50, dan RM50 itu ditolak sepenuhnya daripada yuran program jika anda sertai. Yuran ini memastikan slot panggilan saya untuk mereka yang betul-betul serius mahu berubah."],
+      ["Adakah ia percuma?","Penilaian ini percuma. Panggilan konsultasi 1-dengan-1 biasanya RM150, tetapi konsultasi pertama anda hanya RM50, dan RM50 itu ditolak sepenuhnya daripada yuran program jika anda sertai. Yuran ini memastikan slot panggilan saya untuk mereka yang betul-betul serius mahu berubah."],
       ["Apa yang berlaku dalam panggilan?","Ia panggilan audio WhatsApp 1-dengan-1, lebih kurang 30 minit. Saya akan semak tabiat makan, gaya hidup dan faktor-faktor lain di sebalik berat anda untuk cari punca sebenar.<br><br>Kalau saya yakin saya boleh bantu, saya akan terangkan bagaimana program saya berfungsi. Kalau tidak, saya akan tunjukkan arah yang betul. Panggilan ini juga untuk saya pastikan kita sesuai bekerjasama: saya hanya ambil klien yang saya yakin boleh capai hasil."],
       ["Berapa harga program?","Ia bergantung pada matlamat anda dan berapa banyak sokongan yang anda perlukan, jadi saya akan cadangkan pilihan yang sesuai untuk anda dalam panggilan. Tiada paksaan untuk sertai."],
       ["Berapa cepat saya akan nampak hasil?","Kebanyakan klien turun 1 hingga 4 kg sebulan, bergantung pada titik permulaan dan konsistensi mereka. Ramai rasa lebih bertenaga dan kurang mengidam dalam beberapa minggu pertama."],
@@ -448,7 +453,7 @@ const TEXT = {
     tipH:"Mulakan dengan tip ini",
     softP:"Bila anda dah bersedia untuk cari punca sebenar dan dapatkan pelan yang dibina khas untuk anda, tempah panggilan 1-dengan-1 dengan saya.",
     bookBtn:"Tempah panggilan saya →",
-    feeNote:f=>`<b>Yuran konsultasi RM${f}</b>, ditolak sepenuhnya daripada yuran program jika anda sertai.`,
+    feeNote:(f,full)=>`<div class="price"><s>RM${full}</s> <b>RM${f}</b> <span class="price-tag">Konsultasi pertama</span></div>RM${f} anda ditolak sepenuhnya daripada yuran program jika anda sertai.`,
     payStep:"Langkah 1 daripada 2: Bayar yuran konsultasi",
     payScan:"Imbas dengan mana-mana aplikasi bank atau e-wallet (DuitNow QR)",
     payOr:"Atau pindahkan ke",
@@ -873,7 +878,7 @@ function renderResult(){
     <div class="r-card" id="book">
       <h3 class="display" style="font-size:26px">${t.bookH(first)}</h3>
       <p>${t.bookP}</p>
-      <p class="fee-note">${t.feeNote(PAY.fee)}</p>
+      <div class="fee-note">${t.feeNote(PAY.fee, PAY.fullFee)}</div>
       <div id="pay"></div>
       <div id="cal" style="display:none"></div>
     </div>` : `
@@ -881,7 +886,7 @@ function renderResult(){
       <h3>${t.tipH}</h3>
       <div class="tip">${L(TIPS[weakest])}</div>
       <p style="margin:18px 0 8px">${t.softP}</p>
-      <p class="fee-note">${t.feeNote(PAY.fee)}</p>
+      <div class="fee-note">${t.feeNote(PAY.fee, PAY.fullFee)}</div>
       <button class="btn" id="open-cal" style="width:100%">${t.bookBtn}</button>
       <div id="pay"></div>
       <div id="cal" style="display:none"></div>
