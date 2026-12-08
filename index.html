@@ -329,7 +329,7 @@ const CONFIG = {
     fee: 50,                                  // RM, first consultation
     fullFee: 150,                             // RM, standard consultation price (only show this if you really charge it for later consultations)
     qr: "img/duitnow-qr.png",
-    bank: "Maybank", accName: "Winspire Lifestyle Hub", accNo: "5640 6154 3410",
+    bank: "Maybank", accName: "Winspire Lifestyle Hub", accNo: "5640 6154 3410", swift: "MBBEMYKL",   // SWIFT is only for overseas transfers
     whatsapp: "60162525379"                   // YOUR WhatsApp number for receipts, e.g. "60123456789" (country code, no + or spaces)
   },
   sheetUrl: location.hostname === "localhost" ? "" : "https://script.google.com/macros/s/AKfycbyqOABqtkO-yPog_dFs5zDdUbPLC7xRf9DKAmQ2VX2q6BUnMG3gV_tEvU4DFgeYXkjb/exec",   // Google Sheet lead tracker (see README)
@@ -395,6 +395,7 @@ const TEXT = {
     payScan:"Scan with any banking app or e-wallet (DuitNow QR)",
     payOr:"Or transfer to",
     payCopy:"Copy", payCopied:"Copied ✓",
+    paySwift:"Paying from overseas? SWIFT code:",
     payRef:wa=>`In the <b>recipient reference</b>, type your WhatsApp number: <b>${wa}</b>. That's how I know the payment is yours.`,
     payBtn:"I've paid. Send my receipt on WhatsApp",
     payBtnNoWa:"I've paid →",
@@ -458,6 +459,7 @@ const TEXT = {
     payScan:"Imbas dengan mana-mana aplikasi bank atau e-wallet (DuitNow QR)",
     payOr:"Atau pindahkan ke",
     payCopy:"Salin", payCopied:"Disalin ✓",
+    paySwift:"Bayar dari luar negara? Kod SWIFT:",
     payRef:wa=>`Dalam <b>rujukan penerima</b>, taip nombor WhatsApp anda: <b>${wa}</b>. Itu cara saya tahu bayaran itu daripada anda.`,
     payBtn:"Saya dah bayar. Hantar resit di WhatsApp",
     payBtnNoWa:"Saya dah bayar →",
@@ -933,7 +935,8 @@ function renderResult(){
       <img src="${PAY.qr}" alt="DuitNow QR: ${PAY.accName}" class="pay-qr">
       <p class="small" style="text-align:center">${t.payScan}</p>
       <div class="pay-acc"><span class="small">${t.payOr}</span><b>${PAY.bank} · ${PAY.accName}</b>
-        <div class="pay-no"><span id="acc-no">${PAY.accNo}</span><button class="copy" id="copy-acc">${t.payCopy}</button></div></div>
+        <div class="pay-no"><span id="acc-no">${PAY.accNo}</span><button class="copy" id="copy-acc">${t.payCopy}</button></div>
+        ${PAY.swift ? `<span class="small">${t.paySwift} <b>${PAY.swift}</b></span>` : ""}</div>
       <div class="pay-ref">${t.payRef(esc(lead.wa))}</div>
       ${waLink ? `<a class="btn" id="paid" href="${waLink}" target="_blank" rel="noopener" style="width:100%">${t.payBtn}</a>`
                : `<button class="btn" id="paid" style="width:100%">${t.payBtnNoWa}</button>`}
