@@ -162,6 +162,8 @@ footer{background:var(--dark);color:#8a8a8a;text-align:center;font-size:13px;pad
 .tip{background:#fff8d6;border-left:4px solid var(--yellow);border-radius:10px;padding:14px 16px}
 #cal{min-width:280px;height:700px;border-radius:16px;overflow:hidden;margin-top:10px}
 .booked{text-align:center;padding:30px 10px}
+.slot{display:inline-flex;flex-direction:column;gap:2px;background:var(--tint);border-radius:12px;padding:12px 18px;margin-top:10px}
+.slot b{font-size:18px}
 .booked .big{font-size:52px}
 
 @media (max-width:820px){
@@ -392,22 +394,26 @@ const TEXT = {
     softP:"When you're ready to find the real root cause and get a plan built around you, book a one-on-one call with me.",
     bookBtn:"Reserve my call →",
     feeNote:(f,full)=>`<div class="price"><s>RM${full}</s> <b>RM${f}</b> <span class="price-tag">First consultation</span></div>Your RM${f} is fully deducted from your program if you join.`,
-    payStep:"Step 1 of 2: Pay the consultation fee",
-    payKeep:"<b>Don't close this page.</b> After you pay, screenshot your receipt, then come back here and tap the button below to send it to me. If the page closes, just open the same link again. Your result is saved on this phone.",
+    payStep:"Step 1 of 3: Pay the consultation fee",
+    payKeep:"<b>Don't close this page.</b> After you pay, screenshot your receipt and come back here to pick your time. If the page closes, just open the same link again. Your progress is saved on this phone.",
     payScan:"Scan with any banking app or e-wallet (DuitNow QR)",
     payOr:"Or transfer to",
     payCopy:"Copy", payCopied:"Copied ✓",
     paySwift:"Paying from overseas? SWIFT code:",
     payRef:wa=>`In the <b>recipient reference</b>, type your WhatsApp number: <b>${wa}</b>. That's how I know the payment is yours.`,
-    payBtn:"I've paid. Send my receipt on WhatsApp",
-    payBtnNoWa:"I've paid →",
-    payMsg:(f,n,wa)=>`Hi Coach Win, I've paid RM${f} for my consultation call.\nName: ${n}\nWhatsApp: ${wa}\nReceipt attached.`,
-    calStep:"Step 2 of 2: Pick a time for your call",
+    payBtn:"I've paid. Choose my time →",
+    payMsg:(f,n,wa,slot)=>`Hi Coach Win, I've paid RM${f} and booked my consultation call.\nName: ${n}\nWhatsApp: ${wa}\n${slot ? `Call: ${slot} (Malaysia time)\n` : ""}Receipt attached.`,
+    calStep:"Step 2 of 3: Pick a time for your call",
+    waStep:"Step 3 of 3: Send me your receipt on WhatsApp",
+    waP:"Tap below, then attach the screenshot of your payment receipt. I'll confirm your slot once I've checked it.",
+    waBtn:"Send my receipt on WhatsApp",
+    slotLbl:"Your call", slotTz:"Malaysia time", slotWait:"Getting your booking details…",
+    waSent:"Sent it? I'll confirm your slot on WhatsApp soon. 🙏",
     calNote:"Your slot is confirmed once I've checked your payment. Unpaid bookings are cancelled.",
     payPolicy:"You can reschedule once, at least 24 hours before the call. The fee isn't refunded if you miss the call.",
     disclaimer:"This assessment is for general education and isn't medical advice.",
     bookedH:n=>`You're booked, ${n}!`,
-    bookedP:"Check your email for the call details. I'll confirm your slot on WhatsApp once I've checked your payment. Before we talk, think about one thing: what has stopped you from sticking with it in the past?"
+    bookedP:"Check your email for the call details. Before we talk, think about one thing: what has stopped you from sticking with it in the past?"
   },
   ms:{
     navAbout:"Tentang saya", heroEyebrow:"Penilaian percuma 3 minit",
@@ -457,22 +463,26 @@ const TEXT = {
     softP:"Bila anda dah bersedia untuk cari punca sebenar dan dapatkan pelan yang dibina khas untuk anda, tempah panggilan 1-dengan-1 dengan saya.",
     bookBtn:"Tempah panggilan saya →",
     feeNote:(f,full)=>`<div class="price"><s>RM${full}</s> <b>RM${f}</b> <span class="price-tag">Konsultasi pertama</span></div>RM${f} anda ditolak sepenuhnya daripada yuran program jika anda sertai.`,
-    payStep:"Langkah 1 daripada 2: Bayar yuran konsultasi",
-    payKeep:"<b>Jangan tutup halaman ini.</b> Selepas bayar, screenshot resit anda, kemudian kembali ke sini dan tekan butang di bawah untuk hantar kepada saya. Jika halaman tertutup, buka semula link yang sama. Keputusan anda disimpan dalam telefon ini.",
+    payStep:"Langkah 1 daripada 3: Bayar yuran konsultasi",
+    payKeep:"<b>Jangan tutup halaman ini.</b> Selepas bayar, screenshot resit anda dan kembali ke sini untuk pilih masa. Jika halaman tertutup, buka semula link yang sama. Kemajuan anda disimpan dalam telefon ini.",
     payScan:"Imbas dengan mana-mana aplikasi bank atau e-wallet (DuitNow QR)",
     payOr:"Atau pindahkan ke",
     payCopy:"Salin", payCopied:"Disalin ✓",
     paySwift:"Bayar dari luar negara? Kod SWIFT:",
     payRef:wa=>`Dalam <b>rujukan penerima</b>, taip nombor WhatsApp anda: <b>${wa}</b>. Itu cara saya tahu bayaran itu daripada anda.`,
-    payBtn:"Saya dah bayar. Hantar resit di WhatsApp",
-    payBtnNoWa:"Saya dah bayar →",
-    payMsg:(f,n,wa)=>`Hi Coach Win, saya dah bayar RM${f} untuk panggilan konsultasi.\nNama: ${n}\nWhatsApp: ${wa}\nResit dilampirkan.`,
-    calStep:"Langkah 2 daripada 2: Pilih masa panggilan anda",
+    payBtn:"Saya dah bayar. Pilih masa →",
+    payMsg:(f,n,wa,slot)=>`Hi Coach Win, saya dah bayar RM${f} dan tempah panggilan konsultasi.\nNama: ${n}\nWhatsApp: ${wa}\n${slot ? `Panggilan: ${slot} (waktu Malaysia)\n` : ""}Resit dilampirkan.`,
+    calStep:"Langkah 2 daripada 3: Pilih masa panggilan anda",
+    waStep:"Langkah 3 daripada 3: Hantar resit anda di WhatsApp",
+    waP:"Tekan butang di bawah, kemudian lampirkan screenshot resit bayaran anda. Saya akan sahkan slot anda selepas menyemaknya.",
+    waBtn:"Hantar resit saya di WhatsApp",
+    slotLbl:"Panggilan anda", slotTz:"waktu Malaysia", slotWait:"Mendapatkan butiran tempahan…",
+    waSent:"Dah hantar? Saya akan sahkan slot anda di WhatsApp nanti. 🙏",
     calNote:"Slot anda disahkan selepas saya semak bayaran anda. Tempahan tanpa bayaran akan dibatalkan.",
     payPolicy:"Anda boleh tukar masa sekali, sekurang-kurangnya 24 jam sebelum panggilan. Yuran tidak dipulangkan jika anda tidak hadir.",
     disclaimer:"Penilaian ini untuk pendidikan umum, bukan nasihat perubatan.",
     bookedH:n=>`Tempahan berjaya, ${n}!`,
-    bookedP:"Semak e-mel anda untuk butiran panggilan. Saya akan sahkan slot anda di WhatsApp selepas semak bayaran. Sebelum kita berbual, fikirkan satu perkara: apa yang buat anda berhenti sebelum ini?"
+    bookedP:"Semak e-mel anda untuk butiran panggilan. Sebelum kita berbual, fikirkan satu perkara: apa yang buat anda berhenti sebelum ini?"
   }
 };
 
@@ -671,17 +681,17 @@ function renderGallery(){
 $("more-results").onclick = () => { galleryOpen = true; renderGallery(); };
 
 // state
-let step = 0, answers = {}, lead = {}, leadSent = false, calShown = false, gotDetails = false, startSent = false, payOpen = false;
+let step = 0, answers = {}, lead = {}, leadSent = false, calShown = false, gotDetails = false, startSent = false, payOpen = false, booked = null;   // booked = { slot } once they pick a time
 // saved on this phone so they can come back to the same link after paying in their bank app
 const SAVE_KEY = "quizSaved", SAVE_DAYS = 7;
-function saveState(){ try { localStorage.setItem(SAVE_KEY, JSON.stringify({ lead, answers, step, leadSent, payOpen, calShown, at: Date.now() })); } catch(e){} }
+function saveState(){ try { localStorage.setItem(SAVE_KEY, JSON.stringify({ lead, answers, step, leadSent, payOpen, calShown, booked, at: Date.now() })); } catch(e){} }
 function loadState(){
   let saved; try { saved = JSON.parse(localStorage.getItem(SAVE_KEY)); } catch(e){}
   return saved && saved.lead && saved.lead.name && Date.now() - saved.at < SAVE_DAYS * 864e5 ? saved : null;
 }
 // put them back exactly where they stopped: the same question, or their result / payment step
 function resume(saved){
-  ({ lead, answers, payOpen, calShown } = saved);
+  ({ lead, answers, payOpen, calShown } = saved); booked = saved.booked || null;
   step = Math.min(saved.step || 0, QUESTIONS.length); leadSent = !!saved.leadSent || step === QUESTIONS.length;
   gotDetails = true; startSent = true;
   $("app").classList.add("open"); document.body.style.overflow = "hidden"; render();
@@ -702,7 +712,7 @@ function send(type, extra){
 function openQuiz(){
   const saved = loadState();
   if(saved && saved.step < QUESTIONS.length) return resume(saved);   // half-done: carry on, don't start over
-  step = 0; answers = {}; leadSent = false; calShown = false; gotDetails = false; startSent = false; payOpen = false; clearState();
+  step = 0; answers = {}; leadSent = false; calShown = false; gotDetails = false; startSent = false; payOpen = false; booked = null; clearState();
   $("app").classList.add("open"); document.body.style.overflow = "hidden"; render(); send("open", {});
 }
 function closeQuiz(){ $("app").classList.remove("open"); document.body.style.overflow = ""; }
@@ -961,7 +971,6 @@ function renderResult(){
   // step 1: pay. Step 2 (the calendar) appears once they say they've paid
   const showPay = () => {
     payOpen = true; saveState();
-    const waLink = PAY.whatsapp ? "https://wa.me/" + PAY.whatsapp + "?text=" + encodeURIComponent(t.payMsg(PAY.fee, lead.name, lead.wa)) : "";
     $("pay").innerHTML = `<div class="pay">
       <div class="step-h">${t.payStep}</div>
       <div class="pay-keep">${t.payKeep}</div>
@@ -971,8 +980,7 @@ function renderResult(){
         <div class="pay-no"><span id="acc-no">${PAY.accNo}</span><button class="copy" id="copy-acc">${t.payCopy}</button></div>
         ${PAY.swift ? `<span class="small">${t.paySwift} <b>${PAY.swift}</b></span>` : ""}</div>
       <div class="pay-ref">${t.payRef(esc(lead.wa))}</div>
-      ${waLink ? `<a class="btn" id="paid" href="${waLink}" target="_blank" rel="noopener" style="width:100%">${t.payBtn}</a>`
-               : `<button class="btn" id="paid" style="width:100%">${t.payBtnNoWa}</button>`}
+      <button class="btn" id="paid" style="width:100%">${t.payBtn}</button>
       <p class="small" style="margin-top:12px">${t.payPolicy}</p>
     </div>`;
     $("copy-acc").onclick = () => { navigator.clipboard && navigator.clipboard.writeText(PAY.accNo.replace(/\s/g,"")); $("copy-acc").textContent = t.payCopied; };
@@ -983,16 +991,52 @@ function renderResult(){
       showCal(); saveState(); setTimeout(() => $("cal").previousElementSibling.previousElementSibling.scrollIntoView({behavior:"smooth"}), 300);
     });
   };
+  if(booked) return showBooked();
   if(hot || calShown || payOpen){ if(!hot) $("open-cal").remove(); const paid = calShown; showPay(); if(paid){ $("paid").classList.add("ghost"); showCal(); } }
   else $("open-cal").onclick = () => { $("open-cal").remove(); showPay(); send("book_click", { name:lead.name, whatsapp:lead.wa }); };
 }
 
-// Calendly tells us when a booking is made
-window.addEventListener("message", e => {
-  if(e.origin !== "https://calendly.com" || !e.data || e.data.event !== "calendly.event_scheduled") return;
-  send("booked", { name:lead.name, whatsapp:lead.wa, email:lead.email });
-  clearState();
-  $("book").innerHTML = `<div class="booked"><div class="big">🎉</div><h3 class="display" style="font-size:28px;margin:8px 0">${T().bookedH(lead.name.split(" ")[0])}</h3><p>${T().bookedP}</p></div>`;
+// step 3: after they book, send the receipt on WhatsApp with their date and time filled in
+const slotText = iso => new Intl.DateTimeFormat(LANG === "ms" ? "ms-MY" : "en-GB", { timeZone:"Asia/Kuala_Lumpur",
+  weekday:"short", day:"numeric", month:"short", year:"numeric", hour:"numeric", minute:"2-digit", hour12:true }).format(new Date(iso));
+
+function showBooked(){
+  const t = T(), slot = booked && booked.start ? slotText(booked.start) : "";
+  const waLink = "https://wa.me/" + PAY.whatsapp + "?text=" + encodeURIComponent(t.payMsg(PAY.fee, lead.name, lead.wa, slot));
+  $("book").innerHTML = `<div class="booked"><div class="big">🎉</div>
+      <h3 class="display" style="font-size:28px;margin:8px 0">${t.bookedH(esc(lead.name.split(" ")[0]))}</h3>
+      ${slot ? `<div class="slot"><span class="small">${t.slotLbl}</span><b>${slot}</b><span class="small">${t.slotTz}</span></div>` : ""}
+    </div>
+    <div class="pay">
+      <div class="step-h">${t.waStep}</div>
+      <p class="small" style="margin-bottom:14px">${t.waP}</p>
+      <a class="btn" id="wa-go" href="${waLink}" target="_blank" rel="noopener" style="width:100%">${t.waBtn}</a>
+      <p class="small" id="wa-sent" style="margin-top:12px;text-align:center;display:none">${t.waSent}</p>
+    </div>
+    <p style="margin-top:18px">${t.bookedP}</p>`;
+  $("wa-go").addEventListener("click", () => { $("wa-sent").style.display = ""; send("wa_click", who()); });
+  $("book").scrollIntoView({ block:"start" });
+}
+
+// ask the Sheet script for the booked date and time (Calendly only tells the page *that* they booked)
+async function fetchSlot(eventUri){
+  if(!CONFIG.sheetUrl || !eventUri) return null;
+  try {
+    const ctl = new AbortController(); setTimeout(() => ctl.abort(), 6000);
+    const r = await fetch(CONFIG.sheetUrl + "?slot=" + encodeURIComponent(eventUri), { signal: ctl.signal });
+    const j = await r.json(); return j.start || null;
+  } catch(e){ return null; }
+}
+
+window.addEventListener("message", async e => {
+  if(e.origin !== "https://calendly.com" || !e.data || e.data.event !== "calendly.event_scheduled" || booked) return;
+  booked = {};
+  $("cal").insertAdjacentHTML("beforebegin", `<p class="small" id="slot-wait" style="text-align:center">${T().slotWait}</p>`);
+  const p = e.data.payload || {};
+  booked.start = await fetchSlot(p.event && p.event.uri);
+  saveState();
+  send("booked", Object.assign(who(), { slot: booked.start ? slotText(booked.start) + " (MY)" : "" }));
+  showBooked();
 });
 
 applyLang();
