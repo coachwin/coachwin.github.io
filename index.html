@@ -157,6 +157,7 @@ footer{background:var(--dark);color:#8a8a8a;text-align:center;font-size:13px;pad
 .pay-acc{text-align:center;margin:16px 0;display:flex;flex-direction:column;gap:4px}
 .pay-no{display:flex;justify-content:center;align-items:center;gap:10px;font:700 20px Inter,sans-serif;letter-spacing:.5px}
 .copy{border:1.5px solid var(--ink);background:#fff;border-radius:999px;padding:4px 12px;font:600 13px Inter,sans-serif;cursor:pointer}
+.pay-keep{background:#fff4d6;border:1px solid #f2b600;border-radius:12px;padding:12px 14px;font-size:14px;line-height:1.45;margin:0 0 14px}
 .pay-ref{background:var(--tint);border-left:4px solid var(--accent);border-radius:10px;padding:12px 14px;margin-bottom:16px;font-size:15px}
 .tip{background:#fff8d6;border-left:4px solid var(--yellow);border-radius:10px;padding:14px 16px}
 #cal{min-width:280px;height:700px;border-radius:16px;overflow:hidden;margin-top:10px}
@@ -368,14 +369,14 @@ const TEXT = {
       ["Do I need to go to the gym?","No. Plans can be done at home, at the gym, or a mix of both, depending on your schedule."],
       ["Do I have to stop eating rice or nasi lemak?","No. You'll learn to fit the food you love into your plan, rather than cutting it out and then bingeing."]
     ],
-    finalH:"Find your weak side in 3 minutes.", finalP:"Free. No signup to start. Your result is shown right away.",
+    finalH:"Find your weak side in 3 minutes.", finalP:"Free. Takes 3 minutes. Your result is shown right away.",
     footer:"This assessment is for general education, not medical advice.",
     back:"← Back", close:"Close ✕", yourResult:"Your result",
     next:"Next →", yes:"Yes", no:"No", optional:"optional", eText:"Please fill this in so I can understand you better.",
     toldH:"What you told me you struggle with",
     toldP:"These are usually symptoms. On the call we find what's causing them, so you're not fighting them with willpower alone.",
-    cTag:"Your result is ready", cH:"Fill in your details", cSub:"Your result will be sent to you here. You'll also see it straight away on the next screen.",
-    cName:"Name", cWa:"WhatsApp number", cEmail:"Email", cGo:"Show my result →",
+    cTag:"Before we start", cH:"Fill in your details", cSub:"So I can send your result to you. You'll also see it straight away at the end.",
+    cName:"Name", cWa:"WhatsApp number", cEmail:"Email", cGo:"Start the assessment →",
     cPrivacy:"I'll only use your details to follow up about your result. No spam.",
     eName:"Please enter your name.", eWa:"Please enter a valid WhatsApp number.", eEmail:"Please enter a valid email.",
     rTag:"Your result",
@@ -392,6 +393,7 @@ const TEXT = {
     bookBtn:"Reserve my call →",
     feeNote:(f,full)=>`<div class="price"><s>RM${full}</s> <b>RM${f}</b> <span class="price-tag">First consultation</span></div>Your RM${f} is fully deducted from your program if you join.`,
     payStep:"Step 1 of 2: Pay the consultation fee",
+    payKeep:"<b>Don't close this page.</b> After you pay, screenshot your receipt, then come back here and tap the button below to send it to me. If the page closes, just open the same link again. Your result is saved on this phone.",
     payScan:"Scan with any banking app or e-wallet (DuitNow QR)",
     payOr:"Or transfer to",
     payCopy:"Copy", payCopied:"Copied ✓",
@@ -432,14 +434,14 @@ const TEXT = {
       ["Perlu ke pergi gim?","Tidak. Pelan boleh dibuat di rumah, di gim, atau kedua-duanya, ikut jadual anda."],
       ["Perlu ke berhenti makan nasi atau nasi lemak?","Tidak. Anda akan belajar masukkan makanan kegemaran ke dalam pelan, bukan buang terus lepas tu makan berlebihan."]
     ],
-    finalH:"Cari bahagian lemah anda dalam 3 minit.", finalP:"Percuma. Tak perlu daftar untuk mula. Keputusan terus keluar.",
+    finalH:"Cari bahagian lemah anda dalam 3 minit.", finalP:"Percuma. Ambil masa 3 minit. Keputusan terus keluar.",
     footer:"Penilaian ini untuk pendidikan umum, bukan nasihat perubatan.",
     back:"← Kembali", close:"Tutup ✕", yourResult:"Keputusan anda",
     next:"Seterusnya →", yes:"Ya", no:"Tidak", optional:"tidak wajib", eText:"Sila isi supaya saya lebih faham keadaan anda.",
     toldH:"Apa yang anda kata anda hadapi",
     toldP:"Ini biasanya cuma simptom. Dalam panggilan kita cari puncanya, supaya anda tak perlu lawan semua ini dengan semangat sahaja.",
-    cTag:"Keputusan anda dah siap", cH:"Isi maklumat anda", cSub:"Keputusan anda akan dihantar ke sini. Ia juga akan terus keluar di skrin seterusnya.",
-    cName:"Nama", cWa:"Nombor WhatsApp", cEmail:"E-mel", cGo:"Tunjuk keputusan saya →",
+    cTag:"Sebelum kita mula", cH:"Isi maklumat anda", cSub:"Supaya saya boleh hantar keputusan anda. Ia juga akan terus keluar di hujung penilaian.",
+    cName:"Nama", cWa:"Nombor WhatsApp", cEmail:"E-mel", cGo:"Mula penilaian →",
     cPrivacy:"Maklumat anda hanya digunakan untuk susulan tentang keputusan anda. Tiada spam.",
     eName:"Sila masukkan nama anda.", eWa:"Sila masukkan nombor WhatsApp yang sah.", eEmail:"Sila masukkan e-mel yang sah.",
     rTag:"Keputusan anda",
@@ -456,6 +458,7 @@ const TEXT = {
     bookBtn:"Tempah panggilan saya →",
     feeNote:(f,full)=>`<div class="price"><s>RM${full}</s> <b>RM${f}</b> <span class="price-tag">Konsultasi pertama</span></div>RM${f} anda ditolak sepenuhnya daripada yuran program jika anda sertai.`,
     payStep:"Langkah 1 daripada 2: Bayar yuran konsultasi",
+    payKeep:"<b>Jangan tutup halaman ini.</b> Selepas bayar, screenshot resit anda, kemudian kembali ke sini dan tekan butang di bawah untuk hantar kepada saya. Jika halaman tertutup, buka semula link yang sama. Keputusan anda disimpan dalam telefon ini.",
     payScan:"Imbas dengan mana-mana aplikasi bank atau e-wallet (DuitNow QR)",
     payOr:"Atau pindahkan ke",
     payCopy:"Salin", payCopied:"Disalin ✓",
@@ -668,8 +671,27 @@ function renderGallery(){
 $("more-results").onclick = () => { galleryOpen = true; renderGallery(); };
 
 // state
-let step = 0, answers = {}, lead = {}, leadSent = false, calShown = false;
-const TOTAL = QUESTIONS.length + 1; // + contact form
+let step = 0, answers = {}, lead = {}, leadSent = false, calShown = false, gotDetails = false, startSent = false, payOpen = false;
+// saved on this phone so they can come back to the same link after paying in their bank app
+const SAVE_KEY = "quizSaved", SAVE_DAYS = 7;
+function saveState(){ try { localStorage.setItem(SAVE_KEY, JSON.stringify({ lead, answers, step, leadSent, payOpen, calShown, at: Date.now() })); } catch(e){} }
+function loadState(){
+  let saved; try { saved = JSON.parse(localStorage.getItem(SAVE_KEY)); } catch(e){}
+  return saved && saved.lead && saved.lead.name && Date.now() - saved.at < SAVE_DAYS * 864e5 ? saved : null;
+}
+// put them back exactly where they stopped: the same question, or their result / payment step
+function resume(saved){
+  ({ lead, answers, payOpen, calShown } = saved);
+  step = Math.min(saved.step || 0, QUESTIONS.length); leadSent = !!saved.leadSent || step === QUESTIONS.length;
+  gotDetails = true; startSent = true;
+  $("app").classList.add("open"); document.body.style.overflow = "hidden"; render();
+  if(step === QUESTIONS.length && payOpen) setTimeout(() => { const p = $("pay"); if(p) p.scrollIntoView({ block:"start" }); }, 400);
+  send("returned", who());
+}
+function clearState(){ try { localStorage.removeItem(SAVE_KEY); } catch(e){} }
+const TOTAL = QUESTIONS.length;   // details screen comes first and isn't counted
+const who = () => ({ name:lead.name, whatsapp:lead.wa, email:lead.email });
+function halfway(){ if(step === Math.floor(QUESTIONS.length/2)) send("halfway", who()); }
 
 function send(type, extra){
   if(!CONFIG.sheetUrl) return;
@@ -678,23 +700,30 @@ function send(type, extra){
 }
 
 function openQuiz(){
-  step = 0; answers = {}; leadSent = false; calShown = false;
-  $("app").classList.add("open"); document.body.style.overflow = "hidden"; render(); send("start", {});
+  const saved = loadState();
+  if(saved && saved.step < QUESTIONS.length) return resume(saved);   // half-done: carry on, don't start over
+  step = 0; answers = {}; leadSent = false; calShown = false; gotDetails = false; startSent = false; payOpen = false; clearState();
+  $("app").classList.add("open"); document.body.style.overflow = "hidden"; render(); send("open", {});
 }
 function closeQuiz(){ $("app").classList.remove("open"); document.body.style.overflow = ""; }
 document.querySelectorAll("[data-start]").forEach(b => b.onclick = openQuiz);
 $("close").onclick = closeQuiz;
-$("back").onclick = () => { if(step > 0 && step <= QUESTIONS.length){ step--; render(); } };
+$("back").onclick = () => {
+  if(!gotDetails || step >= QUESTIONS.length) return;
+  if(step > 0) step--; else gotDetails = false;   // back from question 1 goes to the details screen
+  render();
+};
 
 function setProgress(){
-  $("prog").style.width = (Math.min(step, TOTAL) / TOTAL * 100) + "%";
-  $("back").style.visibility = (step > 0 && step <= QUESTIONS.length) ? "visible" : "hidden";
+  $("prog").style.width = (gotDetails ? Math.min(step, TOTAL) / TOTAL * 100 : 0) + "%";
+  $("back").style.visibility = (gotDetails && step < QUESTIONS.length) ? "visible" : "hidden";
 }
 
 function render(){
   setProgress();
+  if(gotDetails) saveState();
+  if(!gotDetails) { $("app").scrollTop = 0; return renderContact(); }
   if(step < QUESTIONS.length) { $("app").scrollTop = 0; return renderQuestion(QUESTIONS[step]); }
-  if(step === QUESTIONS.length) { $("app").scrollTop = 0; return renderContact(); }
   renderResult();
 }
 
@@ -715,12 +744,12 @@ function renderQuestion(q){
   $("stage").innerHTML = html + `</div>`;
   $("stage").querySelectorAll(".opt").forEach(b => b.onclick = () => {
     answers[q.id] = +b.dataset.v; b.classList.add("sel");
-    if(step === Math.floor(QUESTIONS.length/2)) send("halfway", {});
+    halfway();
     setTimeout(() => { step++; render(); }, 180);
   });
 }
 
-function nextStep(){ if(step === Math.floor(QUESTIONS.length/2)) send("halfway", {}); step++; render(); }
+function nextStep(){ halfway(); step++; render(); }
 
 // typed answers: answers[q.id] is { fieldKey: "what they typed" }
 const drafts = {};   // typed text kept if they switch language mid-question
@@ -788,7 +817,7 @@ function renderMulti(q, html){
   $("multi-go").onclick = () => {
     if(!sel.size) return;
     answers[q.id] = [...sel].sort((a,b)=>a-b);
-    if(step === Math.floor(QUESTIONS.length/2)) send("halfway", {});
+    halfway();
     step++; render();
   };
   sync();
@@ -816,7 +845,8 @@ function renderContact(){
     if(wa.replace(/\D/g,"").length < 9) return $("f-err").textContent = T().eWa;
     if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return $("f-err").textContent = T().eEmail;
     lead = { name, wa, email };
-    step++; render();
+    gotDetails = true; step = 0; render();
+    if(!startSent){ startSent = true; send("start", who()); }   // not again if they come back to fix their details
   };
 }
 
@@ -867,6 +897,7 @@ function renderResult(){
       nutritionPct:pct.nutrition, exercisePct:pct.exercise, mindsetPct:pct.mindset, hot: hot ? "YES" : "no" };
     QUESTIONS.forEach(q => row[q.id] = answerEN(q.id));
     send("lead", row);
+    saveState();
     $("app").scrollTop = 0;
   }
   const summary = `Quiz (${LANG.toUpperCase()}): goal: ${answerEN("goal")} | weakest: ${PILLARS[weakest].name.en} | Nutrition ${pct.nutrition}% Workout ${pct.exercise}% Mindset ${pct.mindset}% | struggles: ${answerEN("struggles")} | tried: ${answerEN("tried")} | sleep ${answerEN("sleep")}, stress ${answerEN("stress")} | work: ${answerEN("work")} | alcohol/smoke/vape: ${answerEN("habits")} | why now: ${answerEN("why")} | start: ${answerEN("start")} | WhatsApp ${lead.wa}`;
@@ -929,9 +960,11 @@ function renderResult(){
   };
   // step 1: pay. Step 2 (the calendar) appears once they say they've paid
   const showPay = () => {
+    payOpen = true; saveState();
     const waLink = PAY.whatsapp ? "https://wa.me/" + PAY.whatsapp + "?text=" + encodeURIComponent(t.payMsg(PAY.fee, lead.name, lead.wa)) : "";
     $("pay").innerHTML = `<div class="pay">
       <div class="step-h">${t.payStep}</div>
+      <div class="pay-keep">${t.payKeep}</div>
       <img src="${PAY.qr}" alt="DuitNow QR: ${PAY.accName}" class="pay-qr">
       <p class="small" style="text-align:center">${t.payScan}</p>
       <div class="pay-acc"><span class="small">${t.payOr}</span><b>${PAY.bank} · ${PAY.accName}</b>
@@ -947,10 +980,10 @@ function renderResult(){
       if(calShown) return;
       send("paid_click", { name:lead.name, whatsapp:lead.wa });
       $("paid").classList.add("ghost");
-      showCal(); setTimeout(() => $("cal").previousElementSibling.previousElementSibling.scrollIntoView({behavior:"smooth"}), 300);
+      showCal(); saveState(); setTimeout(() => $("cal").previousElementSibling.previousElementSibling.scrollIntoView({behavior:"smooth"}), 300);
     });
   };
-  if(hot || calShown){ if(!hot) $("open-cal").remove(); const paid = calShown; showPay(); if(paid){ $("paid").classList.add("ghost"); showCal(); } }
+  if(hot || calShown || payOpen){ if(!hot) $("open-cal").remove(); const paid = calShown; showPay(); if(paid){ $("paid").classList.add("ghost"); showCal(); } }
   else $("open-cal").onclick = () => { $("open-cal").remove(); showPay(); send("book_click", { name:lead.name, whatsapp:lead.wa }); };
 }
 
@@ -958,10 +991,14 @@ function renderResult(){
 window.addEventListener("message", e => {
   if(e.origin !== "https://calendly.com" || !e.data || e.data.event !== "calendly.event_scheduled") return;
   send("booked", { name:lead.name, whatsapp:lead.wa, email:lead.email });
+  clearState();
   $("book").innerHTML = `<div class="booked"><div class="big">🎉</div><h3 class="display" style="font-size:28px;margin:8px 0">${T().bookedH(lead.name.split(" ")[0])}</h3><p>${T().bookedP}</p></div>`;
 });
 
 applyLang();
+
+// came back to the link (closed mid-way, or went to pay in the bank app): carry on where they stopped
+(() => { const saved = loadState(); if(saved) resume(saved); })();
 </script>
 </body>
 </html>
