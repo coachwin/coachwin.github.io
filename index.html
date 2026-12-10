@@ -160,6 +160,16 @@ footer{background:var(--dark);color:#8a8a8a;text-align:center;font-size:13px;pad
 .phone-row{display:flex;gap:8px}
 .phone-row select{font:600 16px Inter,sans-serif;padding:0 10px;border:2px solid var(--line);border-radius:14px;background:#fff;color:var(--ink);flex:none}
 .phone-row input{flex:1;min-width:0;width:0}
+.pv-bar{position:fixed;left:0;right:0;bottom:0;z-index:100;display:flex;align-items:center;gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:#111;color:#fff;font:600 14px Inter,sans-serif}
+.pv-bar button{flex:none;border:0;border-radius:999px;padding:10px 14px;background:var(--accent);color:#fff;font:700 14px Inter,sans-serif;cursor:pointer}
+.pv-bar button:disabled{opacity:.3;cursor:default}
+.pv-mid{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center}
+.pv-mid b{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.pv-mid select{font:600 13px Inter,sans-serif;border-radius:8px;padding:2px 6px}
+body.preview #app{padding-bottom:90px}
+.qnav{display:flex;gap:10px;margin-top:22px}
+.qnav .btn{flex:1 1 0;min-width:0;width:auto;padding:14px 12px}
+.qnav .btn.ghost{flex:0 0 auto;padding:14px 18px}
 .pay-keep{background:#fff4d6;border:1px solid #f2b600;border-radius:12px;padding:12px 14px;font-size:14px;line-height:1.45;margin:0 0 14px}
 .pay-ref{background:var(--tint);border-left:4px solid var(--accent);border-radius:10px;padding:12px 14px;margin-bottom:16px;font-size:15px}
 .tip{background:#fff8d6;border-left:4px solid var(--yellow);border-radius:10px;padding:14px 16px}
@@ -649,6 +659,7 @@ const payFor = () => lead.cc === "SG" ? Object.assign({ sg:true, whatsapp:PAY.wh
 const tzFor = t => lead.cc === "SG" ? t.slotTzSG : t.slotTz;
 const esc = v => String(v).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const params = new URLSearchParams(location.search);
+const PREVIEW = params.has("preview");   // coachwin.github.io/?preview : click through every screen, nothing saved or sent
 const SRC = (params.get("src") || params.get("utm_source") ||
   (/Instagram/i.test(navigator.userAgent) ? "instagram" : /FBAN|FBAV/i.test(navigator.userAgent) ? "facebook" : /TikTok|musical_ly|Bytedance/i.test(navigator.userAgent) ? "tiktok" : "website")
 ).toLowerCase().replace(/[^a-z0-9_-]/g,"").slice(0,20);
@@ -715,7 +726,7 @@ $("more-results").onclick = () => { galleryOpen = true; renderGallery(); };
 let step = 0, answers = {}, lead = {}, leadSent = false, calShown = false, gotDetails = false, startSent = false, payOpen = false, booked = null;   // booked = { slot } once they pick a time
 // saved on this phone so they can come back to the same link after paying in their bank app
 const SAVE_KEY = "quizSaved", SAVE_DAYS = 7;
-function saveState(){ try { localStorage.setItem(SAVE_KEY, JSON.stringify({ lead, answers, step, leadSent, payOpen, calShown, booked, at: Date.now() })); } catch(e){} }
+function saveState(){ if(PREVIEW) return; try { localStorage.setItem(SAVE_KEY, JSON.stringify({ lead, answers, step, leadSent, payOpen, calShown, booked, at: Date.now() })); } catch(e){} }
 function loadState(){
   let saved; try { saved = JSON.parse(localStorage.getItem(SAVE_KEY)); } catch(e){}
   return saved && saved.lead && saved.lead.name && Date.now() - saved.at < SAVE_DAYS * 864e5 ? saved : null;
@@ -770,6 +781,11 @@ function render(){
 
 function optLabel(a){ return L(Array.isArray(a) ? a[0] : a); }
 
+// Back / Next row under every question. Next only works once this question is answered
+const navRow = id => `<div class="qnav"><button class="btn ghost" id="q-back">${T().back}</button><button class="btn" id="${id}">${T().next}</button></div>`;
+const wireBack = () => $("q-back").onclick = $("back").onclick;
+const lockNext = (id, ok) => { $(id).disabled = !ok; $(id).style.opacity = ok ? 1 : .4; };
+
 function renderQuestion(q){
   const tag = q.pillar ? `${PILLARS[q.pillar].emoji} ${pname(q.pillar)}` : L(TAGS[q.tag]);
   let html = `<div class="fade"><div class="qtag">${tag} · ${step+1}/${TOTAL}</div><h2 class="display qtitle">${L(q.q)}</h2>`;
@@ -782,11 +798,13 @@ function renderQuestion(q){
   } else {
     html += `<div class="opts">` + q.a.map((a,i)=>`<button class="opt${answers[q.id]===i?" sel":""}" data-v="${i}">${optLabel(a)}</button>`).join("") + `</div>`;
   }
-  $("stage").innerHTML = html + `</div>`;
+  $("stage").innerHTML = html + navRow("q-next") + `</div>`;
+  wireBack(); lockNext("q-next", answers[q.id] !== undefined);
+  $("q-next").onclick = () => { if(answers[q.id] !== undefined) nextStep(); };
   $("stage").querySelectorAll(".opt").forEach(b => b.onclick = () => {
-    answers[q.id] = +b.dataset.v; b.classList.add("sel");
-    halfway();
-    setTimeout(() => { step++; render(); }, 180);
+    answers[q.id] = +b.dataset.v;
+    $("stage").querySelectorAll(".opt").forEach(o => o.classList.toggle("sel", o === b)); lockNext("q-next", true);
+    setTimeout(nextStep, 180);   // tapping an answer still moves on by itself
   });
 }
 
@@ -799,11 +817,13 @@ function renderText(q, html){
   html += q.fields.map(f => `<div class="field">${f.l ? `<label for="t-${f.k}">${L(f.l)}${f.req ? "" : ` <span class="small">(${T().optional})</span>`}</label>` : ""}` +
     (f.long ? `<textarea id="t-${f.k}" rows="4" maxlength="500" placeholder="${L(f.ph)}"></textarea>`
             : `<input id="t-${f.k}" maxlength="200" placeholder="${L(f.ph)}">`) + `</div>`).join("");
-  html += `<div class="err" id="t-err"></div><button class="btn" id="text-go" style="width:100%">${T().next}</button></div>`;
+  html += `<div class="err" id="t-err"></div>${navRow("text-go")}</div>`;
   $("stage").innerHTML = html;
   q.fields.forEach(f => $("t-"+f.k).value = prev[f.k] || "");
-  $("t-"+q.fields[0].k).focus();
-  q.fields.forEach(f => $("t-"+f.k).oninput = () => { drafts[q.id] = drafts[q.id] || {}; q.fields.forEach(g => drafts[q.id][g.k] = $("t-"+g.k).value); });
+  $("t-"+q.fields[0].k).focus(); wireBack();
+  const filled = () => q.fields.every(f => !f.req || $("t-"+f.k).value.trim().length >= 2);
+  lockNext("text-go", filled());
+  q.fields.forEach(f => $("t-"+f.k).oninput = () => { drafts[q.id] = drafts[q.id] || {}; q.fields.forEach(g => drafts[q.id][g.k] = $("t-"+g.k).value); lockNext("text-go", filled()); });
   $("text-go").onclick = () => {
     const v = {}; q.fields.forEach(f => v[f.k] = $("t-"+f.k).value.trim());
     if(q.fields.some(f => f.req && v[f.k].length < 2)) return $("t-err").textContent = T().eText;
@@ -818,18 +838,19 @@ function renderYesNo(q, html){
   html += `<div class="opts yn"><button class="opt" data-yn="1">${T().yes}</button><button class="opt" data-yn="0">${T().no}</button></div>
     <div id="yn-which" style="display:none"><div class="grp">${L(q.which)}</div><div class="opts">` +
     q.a.map((a,i) => `<button class="opt chk" data-v="${i}">${L(a)}</button>`).join("") +
-    `</div><button class="btn" id="yn-go" style="width:100%;margin-top:16px">${T().next}</button></div></div>`;
+    `</div></div>${navRow("yn-go")}</div>`;
   $("stage").innerHTML = html;
   const sync = () => {
     $("stage").querySelectorAll("[data-yn]").forEach(b => b.classList.toggle("sel", choice !== null && (b.dataset.yn === "1") === choice));
     $("yn-which").style.display = choice ? "" : "none";
     $("stage").querySelectorAll("[data-v]").forEach(b => b.classList.toggle("sel", sel.has(+b.dataset.v)));
-    $("yn-go").disabled = !sel.size; $("yn-go").style.opacity = sel.size ? 1 : .4;
+    lockNext("yn-go", choice === false || (choice === true && sel.size > 0));
   };
   $("stage").querySelector('[data-yn="0"]').onclick = () => { choice = false; sel.clear(); answers[q.id] = []; sync(); setTimeout(nextStep, 180); };
   $("stage").querySelector('[data-yn="1"]').onclick = () => { choice = true; sync(); };
   $("stage").querySelectorAll("[data-v]").forEach(b => b.onclick = () => { const v = +b.dataset.v; sel.has(v) ? sel.delete(v) : sel.add(v); sync(); });
-  $("yn-go").onclick = () => { if(!sel.size) return; answers[q.id] = [...sel].sort((a,b)=>a-b); nextStep(); };
+  $("yn-go").onclick = () => { if(choice === false){ answers[q.id] = []; return nextStep(); } if(!sel.size) return; answers[q.id] = [...sel].sort((a,b)=>a-b); nextStep(); };
+  wireBack();
   sync();
 }
 
@@ -845,9 +866,10 @@ function renderMulti(q, html){
   } else {
     html += `<div class="opts">` + idx.map(btn).join("") + `</div>`;
   }
-  html += `<p class="small" style="margin-top:14px">${L(q.hint)}</p><button class="btn" id="multi-go" style="width:100%;margin-top:14px">${T().next}</button></div>`;
+  html += `<p class="small" style="margin-top:14px">${L(q.hint)}</p>${navRow("multi-go")}</div>`;
   $("stage").innerHTML = html;
-  const sync = () => { $("stage").querySelectorAll(".opt").forEach(b => b.classList.toggle("sel", sel.has(+b.dataset.v))); $("multi-go").disabled = !sel.size; $("multi-go").style.opacity = sel.size ? 1 : .4; };
+  const sync = () => { $("stage").querySelectorAll(".opt").forEach(b => b.classList.toggle("sel", sel.has(+b.dataset.v))); lockNext("multi-go", sel.size > 0); };
+  wireBack();
   $("stage").querySelectorAll(".opt").forEach(b => b.onclick = () => {
     const v = +b.dataset.v;
     if(sel.has(v)) sel.delete(v);
@@ -1097,7 +1119,50 @@ window.addEventListener("message", async e => {
 applyLang();
 
 // came back to the link (closed mid-way, or went to pay in the bank app): carry on where they stopped
-(() => { const saved = loadState(); if(saved) resume(saved); })();
+(() => { if(PREVIEW) return; const saved = loadState(); if(saved) resume(saved); })();
+
+// ---- preview mode: sample answers already filled in, Back / Next bar to jump between screens ----
+if(PREVIEW){
+  CONFIG.sheetUrl = "";   // never writes to the Sheet
+  const PEOPLE = { MY:{ wa:"+60 123456789" }, SG:{ wa:"+65 81234567" }, OT:{ wa:"+447700900123" } };
+  lead = { name:"Aina Demo", email:"demo@example.com", cc:"MY", phone:"12-345 6789", wa:PEOPLE.MY.wa };
+  answers = { goal:0, tried:[1], why:{ why:"My doctor said my sugar is high, and I want to keep up with my kids" },
+    meals:{ breakfast:"Nasi lemak + teh tarik", lunch:"Chicken rice", dinner:"Rice, fish and vegetables", snacks:"Biscuits at 4pm" },
+    snacks:0, water:1, workout:1, work:0, habits:[], sleep:1, stress:7, start:0, struggles:[0,1,7] };
+  leadSent = true; startSent = true;
+  const at11 = new Date(Date.now() + 2*864e5); at11.setUTCHours(3,0,0,0);   // 11am Malaysia/Singapore time, 2 days from now
+  const SCREENS = [
+    { n:"Details screen", go:() => { gotDetails = false; } },
+    ...QUESTIONS.map((q,i) => ({ n:`Question ${i+1} of ${TOTAL}`, go:() => { gotDetails = true; step = i; } })),
+    { n:"Result", go:() => { gotDetails = true; step = TOTAL; payOpen = false; calShown = false; booked = null; }, to:".qtag" },
+    { n:"Step 1: Pay", go:() => { gotDetails = true; step = TOTAL; payOpen = true; calShown = false; booked = null; }, to:"#pay" },
+    { n:"Step 2: Pick a time", go:() => { gotDetails = true; step = TOTAL; payOpen = true; calShown = true; booked = null; }, to:"#cal" },
+    { n:"Step 3: WhatsApp receipt", go:() => { gotDetails = true; step = TOTAL; payOpen = true; calShown = true; booked = { start: at11.toISOString() }; }, to:"#book" }
+  ];
+  let cur = 0;
+  const last = () => lead.cc === "OT" ? TOTAL + 1 : SCREENS.length - 1;   // "Other" never sees the payment steps
+  const label = () => { $("pv-name").textContent = `${cur + 1}/${last() + 1} · ${SCREENS[cur].n}`; $("pv-back").disabled = cur === 0; $("pv-next").disabled = cur >= last(); };
+  const bar = document.createElement("div"); bar.className = "pv-bar";
+  bar.innerHTML = `<button id="pv-back">◀ Back</button>
+    <div class="pv-mid"><b id="pv-name"></b><select id="pv-cc"><option value="MY">🇲🇾 Malaysia</option><option value="SG">🇸🇬 Singapore</option><option value="OT">🌏 Other</option></select></div>
+    <button id="pv-next">Next ▶</button>`;
+  document.body.appendChild(bar); document.body.classList.add("preview");
+  const show = i => {
+    cur = Math.max(0, Math.min(last(), i));
+    SCREENS[cur].go(); render(); label();
+    const to = SCREENS[cur].to;
+    $("app").scrollTop = 0;
+    if(to && to !== ".qtag") setTimeout(() => { const el = document.querySelector(to); if(el) (to === "#cal" ? el.previousElementSibling.previousElementSibling : el).scrollIntoView({ block:"start" }); }, 350);
+  };
+  // the page's own buttons (answer, Next, Back) still work: keep the bar's counter in step with them
+  const baseRender = render;
+  render = () => { baseRender(); if(!gotDetails) cur = 0; else if(step < TOTAL) cur = step + 1; else if(cur <= TOTAL) cur = TOTAL + 1;
+    if($("pv-name")) label(); };
+  $("pv-back").onclick = () => show(cur - 1);
+  $("pv-next").onclick = () => show(cur + 1);
+  $("pv-cc").onchange = () => { const cc = $("pv-cc").value; lead.cc = cc; lead.wa = PEOPLE[cc].wa; show(cur); };
+  $("app").classList.add("open"); document.body.style.overflow = "hidden"; show(0);
+}
 </script>
 </body>
 </html>
