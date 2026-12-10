@@ -157,6 +157,9 @@ footer{background:var(--dark);color:#8a8a8a;text-align:center;font-size:13px;pad
 .pay-acc{text-align:center;margin:16px 0;display:flex;flex-direction:column;gap:4px}
 .pay-no{display:flex;justify-content:center;align-items:center;gap:10px;font:700 20px Inter,sans-serif;letter-spacing:.5px}
 .copy{border:1.5px solid var(--ink);background:#fff;border-radius:999px;padding:4px 12px;font:600 13px Inter,sans-serif;cursor:pointer}
+.phone-row{display:flex;gap:8px}
+.phone-row select{font:600 16px Inter,sans-serif;padding:0 10px;border:2px solid var(--line);border-radius:14px;background:#fff;color:var(--ink);flex:none}
+.phone-row input{flex:1;min-width:0;width:0}
 .pay-keep{background:#fff4d6;border:1px solid #f2b600;border-radius:12px;padding:12px 14px;font-size:14px;line-height:1.45;margin:0 0 14px}
 .pay-ref{background:var(--tint);border-left:4px solid var(--accent);border-radius:10px;padding:12px 14px;margin-bottom:16px;font-size:15px}
 .tip{background:#fff8d6;border-left:4px solid var(--yellow);border-radius:10px;padding:14px 16px}
@@ -333,7 +336,14 @@ const CONFIG = {
     fullFee: 150,                             // RM, standard consultation price (only show this if you really charge it for later consultations)
     qr: "img/duitnow-qr.png",
     bank: "Maybank", accName: "Winspire Lifestyle Hub", accNo: "5640 6154 3410", swift: "MBBEMYKL",   // SWIFT is only for overseas transfers
-    whatsapp: "60162525379"                   // YOUR WhatsApp number for receipts, e.g. "60123456789" (country code, no + or spaces)
+    whatsapp: "60162525379",                  // YOUR WhatsApp number for receipts, e.g. "60123456789" (country code, no + or spaces)
+    cur: "RM"
+  },
+  // people who pick Singapore (+65) on the details screen pay by PayNow instead
+  paymentSG: {
+    fee: 50, cur: "S$",
+    qr: "img/paynow-sg.png",
+    payName: "Pei Xuan", payNo: "8940 0200"   // PayNow recipient name and number
   },
   sheetUrl: location.hostname === "localhost" ? "" : "https://script.google.com/macros/s/AKfycbyqOABqtkO-yPog_dFs5zDdUbPLC7xRf9DKAmQ2VX2q6BUnMG3gV_tEvU4DFgeYXkjb/exec",   // Google Sheet lead tracker (see README)
   coachPhoto: "img/coach.jpg",
@@ -393,7 +403,16 @@ const TEXT = {
     tipH:"Start with this tip",
     softP:"When you're ready to find the real root cause and get a plan built around you, book a one-on-one call with me.",
     bookBtn:"Reserve my call →",
-    feeNote:(f,full)=>`<div class="price"><s>RM${full}</s> <b>RM${f}</b> <span class="price-tag">First consultation</span></div>Your RM${f} is fully deducted from your program if you join.`,
+    feeNote:(f,full,c)=>`<div class="price">${full ? `<s>${c}${full}</s> ` : ""}<b>${c}${f}</b> <span class="price-tag">First consultation</span></div>Your ${c}${f} is fully deducted from your program if you join.`,
+    ccOther:"Other",
+    otherH:"Calls are open for Malaysia & Singapore only right now",
+    otherP:"I'm only taking clients in Malaysia and Singapore at the moment. Message me on WhatsApp and I'll let you know when spots open in your country.",
+    otherBtn:"Message me on WhatsApp",
+    otherMsg:(n,wa)=>`Hi Coach Win, I did your assessment. I'm outside Malaysia/Singapore, please let me know when spots open.\nName: ${n}\nWhatsApp: ${wa}`,
+    payScanSG:"Scan with your banking app (PayNow QR)",
+    payOrSG:"Or PayNow to",
+    payWhoSG:n=>`Singapore payments are received by <b>${n}</b> on Coach Win's behalf, so that's the name you'll see.`,
+    slotTzSG:"Singapore time",
     payStep:"Step 1 of 3: Pay the consultation fee",
     payKeep:"<b>Don't close this page.</b> After you pay, screenshot your receipt and come back here to pick your time. If the page closes, just open the same link again. Your progress is saved on this phone.",
     payScan:"Scan with any banking app or e-wallet (DuitNow QR)",
@@ -402,7 +421,7 @@ const TEXT = {
     paySwift:"Paying from overseas? SWIFT code:",
     payRef:wa=>`In the <b>recipient reference</b>, type your WhatsApp number: <b>${wa}</b>. That's how I know the payment is yours.`,
     payBtn:"I've paid. Choose my time →",
-    payMsg:(f,n,wa,slot)=>`Hi Coach Win, I've paid RM${f} and booked my consultation call.\nName: ${n}\nWhatsApp: ${wa}\n${slot ? `Call: ${slot} (Malaysia time)\n` : ""}Receipt attached.`,
+    payMsg:(f,n,wa,slot,tz)=>`Hi Coach Win, I've paid ${f} and booked my consultation call.\nName: ${n}\nWhatsApp: ${wa}\n${slot ? `Call: ${slot} (${tz})\n` : ""}Receipt attached.`,
     calStep:"Step 2 of 3: Pick a time for your call",
     waStep:"Step 3 of 3: Send me your receipt on WhatsApp",
     waP:"Tap below, then attach the screenshot of your payment receipt. I'll confirm your slot once I've checked it.",
@@ -462,7 +481,16 @@ const TEXT = {
     tipH:"Mulakan dengan tip ini",
     softP:"Bila anda dah bersedia untuk cari punca sebenar dan dapatkan pelan yang dibina khas untuk anda, tempah panggilan 1-dengan-1 dengan saya.",
     bookBtn:"Tempah panggilan saya →",
-    feeNote:(f,full)=>`<div class="price"><s>RM${full}</s> <b>RM${f}</b> <span class="price-tag">Konsultasi pertama</span></div>RM${f} anda ditolak sepenuhnya daripada yuran program jika anda sertai.`,
+    feeNote:(f,full,c)=>`<div class="price">${full ? `<s>${c}${full}</s> ` : ""}<b>${c}${f}</b> <span class="price-tag">Konsultasi pertama</span></div>${c}${f} anda ditolak sepenuhnya daripada yuran program jika anda sertai.`,
+    ccOther:"Lain-lain",
+    otherH:"Panggilan dibuka untuk Malaysia & Singapura sahaja buat masa ini",
+    otherP:"Saya hanya terima klien di Malaysia dan Singapura buat masa ini. Mesej saya di WhatsApp dan saya akan beritahu bila slot dibuka untuk negara anda.",
+    otherBtn:"Mesej saya di WhatsApp",
+    otherMsg:(n,wa)=>`Hi Coach Win, saya dah buat penilaian anda. Saya di luar Malaysia/Singapura, tolong beritahu bila slot dibuka.\nNama: ${n}\nWhatsApp: ${wa}`,
+    payScanSG:"Imbas dengan aplikasi bank anda (PayNow QR)",
+    payOrSG:"Atau PayNow ke",
+    payWhoSG:n=>`Bayaran Singapura diterima oleh <b>${n}</b> bagi pihak Coach Win, jadi nama itu yang anda akan nampak.`,
+    slotTzSG:"waktu Singapura",
     payStep:"Langkah 1 daripada 3: Bayar yuran konsultasi",
     payKeep:"<b>Jangan tutup halaman ini.</b> Selepas bayar, screenshot resit anda dan kembali ke sini untuk pilih masa. Jika halaman tertutup, buka semula link yang sama. Kemajuan anda disimpan dalam telefon ini.",
     payScan:"Imbas dengan mana-mana aplikasi bank atau e-wallet (DuitNow QR)",
@@ -471,7 +499,7 @@ const TEXT = {
     paySwift:"Bayar dari luar negara? Kod SWIFT:",
     payRef:wa=>`Dalam <b>rujukan penerima</b>, taip nombor WhatsApp anda: <b>${wa}</b>. Itu cara saya tahu bayaran itu daripada anda.`,
     payBtn:"Saya dah bayar. Pilih masa →",
-    payMsg:(f,n,wa,slot)=>`Hi Coach Win, saya dah bayar RM${f} dan tempah panggilan konsultasi.\nNama: ${n}\nWhatsApp: ${wa}\n${slot ? `Panggilan: ${slot} (waktu Malaysia)\n` : ""}Resit dilampirkan.`,
+    payMsg:(f,n,wa,slot,tz)=>`Hi Coach Win, saya dah bayar ${f} dan tempah panggilan konsultasi.\nNama: ${n}\nWhatsApp: ${wa}\n${slot ? `Panggilan: ${slot} (${tz})\n` : ""}Resit dilampirkan.`,
     calStep:"Langkah 2 daripada 3: Pilih masa panggilan anda",
     waStep:"Langkah 3 daripada 3: Hantar resit anda di WhatsApp",
     waP:"Tekan butang di bawah, kemudian lampirkan screenshot resit bayaran anda. Saya akan sahkan slot anda selepas menyemaknya.",
@@ -616,6 +644,9 @@ const TIPS = {
    ===================================================== */
 const $ = id => document.getElementById(id);
 const PAY = CONFIG.payment;
+// Singapore numbers pay by PayNow; everyone else (old saved progress included) sees the Malaysian account
+const payFor = () => lead.cc === "SG" ? Object.assign({ sg:true, whatsapp:PAY.whatsapp }, CONFIG.paymentSG) : PAY;
+const tzFor = t => lead.cc === "SG" ? t.slotTzSG : t.slotTz;
 const esc = v => String(v).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const params = new URLSearchParams(location.search);
 const SRC = (params.get("src") || params.get("utm_source") ||
@@ -835,26 +866,35 @@ function renderMulti(q, html){
 
 function renderContact(){
   // keep anything already typed if the language is switched on this screen
-  ["name","wa","email"].forEach(k => { const el = $("f-"+k); if(el) lead[k] = el.value; });
+  const F = { name:"f-name", phone:"f-wa", email:"f-email", cc:"f-cc" };
+  Object.entries(F).forEach(([k,id]) => { const el = $(id); if(el) lead[k] = el.value; });
   const t = T();
   $("stage").innerHTML = `<div class="fade">
     <div class="qtag">${t.cTag}</div>
     <h2 class="display qtitle">${t.cH}</h2>
     <p class="small" style="margin:-10px 0 20px">${t.cSub}</p>
     <div class="field"><label for="f-name">${t.cName}</label><input id="f-name" autocomplete="name"></div>
-    <div class="field"><label for="f-wa">${t.cWa}</label><input id="f-wa" type="tel" inputmode="tel" placeholder="012-345 6789" autocomplete="tel"></div>
+    <div class="field"><label for="f-wa">${t.cWa}</label><div class="phone-row">
+      <select id="f-cc" aria-label="Country code"><option value="MY">🇲🇾 +60</option><option value="SG">🇸🇬 +65</option><option value="OT">🌏 ${t.ccOther}</option></select>
+      <input id="f-wa" type="tel" inputmode="tel" autocomplete="tel-national"></div></div>
     <div class="field"><label for="f-email">${t.cEmail}</label><input id="f-email" type="email" autocomplete="email"></div>
     <div class="err" id="f-err"></div>
     <button class="btn" id="f-go" style="width:100%">${t.cGo}</button>
     <p class="small" style="margin-top:12px;text-align:center">${t.cPrivacy}</p>
   </div>`;
-  ["name","wa","email"].forEach(k => $("f-"+k).value = lead[k] || "");
+  Object.entries(F).forEach(([k,id]) => $(id).value = lead[k] || (k === "cc" ? "MY" : ""));
+  const hint = () => $("f-wa").placeholder = { MY:"12-345 6789", SG:"8123 4567", OT:"+44 7700 900123" }[$("f-cc").value];
+  $("f-cc").onchange = hint; hint();
   $("f-go").onclick = () => {
-    const name = $("f-name").value.trim(), wa = $("f-wa").value.replace(/[^\d+]/g,""), email = $("f-email").value.trim();
+    const name = $("f-name").value.trim(), phone = $("f-wa").value.trim(), email = $("f-email").value.trim(), cc = $("f-cc").value;
+    let d = phone.replace(/\D/g,""), wa = "";
+    if(cc === "MY"){ d = d.replace(/^60(?=1)/,"").replace(/^0/,""); if(/^1\d{8,9}$/.test(d)) wa = "+60 " + d; }
+    else if(cc === "SG"){ d = d.replace(/^65(?=\d{8}$)/,""); if(/^[3689]\d{7}$/.test(d)) wa = "+65 " + d; }
+    else if(d.length >= 8) wa = "+" + d;
     if(name.length < 2) return $("f-err").textContent = T().eName;
-    if(wa.replace(/\D/g,"").length < 9) return $("f-err").textContent = T().eWa;
+    if(!wa) return $("f-err").textContent = T().eWa;
     if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return $("f-err").textContent = T().eEmail;
-    lead = { name, wa, email };
+    lead = { name, wa, email, phone, cc };
     gotDetails = true; step = 0; render();
     if(!startSent){ startSent = true; send("start", who()); }   // not again if they come back to fix their details
   };
@@ -917,11 +957,19 @@ function renderResult(){
   const rootsHTML = ROOTS[weakest].map((r,i) =>
     i === 0 ? `<li><i>🔎</i><span>${L(r)}</span></li>` : `<li class="locked"><i>🔒</i><span>${L(r)}</span></li>`).join("");
 
-  const bookBlock = hot ? `
+  const PY = payFor();
+  const bookBlock = lead.cc === "OT" ? `
+    <div class="r-card" id="book">
+      <h3>${t.tipH}</h3>
+      <div class="tip">${L(TIPS[weakest])}</div>
+      <h3 style="margin-top:18px">${t.otherH}</h3>
+      <p style="margin:8px 0 16px">${t.otherP}</p>
+      <a class="btn" id="other-wa" href="https://wa.me/${PAY.whatsapp}?text=${encodeURIComponent(t.otherMsg(lead.name, lead.wa))}" target="_blank" rel="noopener" style="width:100%">${t.otherBtn}</a>
+    </div>` : hot ? `
     <div class="r-card" id="book">
       <h3 class="display" style="font-size:26px">${t.bookH(first)}</h3>
       <p>${t.bookP}</p>
-      <div class="fee-note">${t.feeNote(PAY.fee, PAY.fullFee)}</div>
+      <div class="fee-note">${t.feeNote(PY.fee, PY.fullFee, PY.cur)}</div>
       <div id="pay"></div>
       <div id="cal" style="display:none"></div>
     </div>` : `
@@ -929,7 +977,7 @@ function renderResult(){
       <h3>${t.tipH}</h3>
       <div class="tip">${L(TIPS[weakest])}</div>
       <p style="margin:18px 0 8px">${t.softP}</p>
-      <div class="fee-note">${t.feeNote(PAY.fee, PAY.fullFee)}</div>
+      <div class="fee-note">${t.feeNote(PY.fee, PY.fullFee, PY.cur)}</div>
       <button class="btn" id="open-cal" style="width:100%">${t.bookBtn}</button>
       <div id="pay"></div>
       <div id="cal" style="display:none"></div>
@@ -974,16 +1022,22 @@ function renderResult(){
     $("pay").innerHTML = `<div class="pay">
       <div class="step-h">${t.payStep}</div>
       <div class="pay-keep">${t.payKeep}</div>
+      ${PY.sg ? `
+      <img src="${PY.qr}" alt="PayNow QR: ${PY.payName}" class="pay-qr">
+      <p class="small" style="text-align:center">${t.payScanSG}</p>
+      <div class="pay-acc"><span class="small">${t.payOrSG}</span><b>${PY.payName}</b>
+        <div class="pay-no"><span id="acc-no">${PY.payNo}</span><button class="copy" id="copy-acc">${t.payCopy}</button></div></div>
+      <div class="pay-keep">${t.payWhoSG(PY.payName)}</div>` : `
       <img src="${PAY.qr}" alt="DuitNow QR: ${PAY.accName}" class="pay-qr">
       <p class="small" style="text-align:center">${t.payScan}</p>
       <div class="pay-acc"><span class="small">${t.payOr}</span><b>${PAY.bank} · ${PAY.accName}</b>
         <div class="pay-no"><span id="acc-no">${PAY.accNo}</span><button class="copy" id="copy-acc">${t.payCopy}</button></div>
-        ${PAY.swift ? `<span class="small">${t.paySwift} <b>${PAY.swift}</b></span>` : ""}</div>
+        ${PAY.swift ? `<span class="small">${t.paySwift} <b>${PAY.swift}</b></span>` : ""}</div>`}
       <div class="pay-ref">${t.payRef(esc(lead.wa))}</div>
       <button class="btn" id="paid" style="width:100%">${t.payBtn}</button>
       <p class="small" style="margin-top:12px">${t.payPolicy}</p>
     </div>`;
-    $("copy-acc").onclick = () => { navigator.clipboard && navigator.clipboard.writeText(PAY.accNo.replace(/\s/g,"")); $("copy-acc").textContent = t.payCopied; };
+    $("copy-acc").onclick = () => { navigator.clipboard && navigator.clipboard.writeText((PY.sg ? PY.payNo : PAY.accNo).replace(/\s/g,"")); $("copy-acc").textContent = t.payCopied; };
     $("paid").addEventListener("click", () => {
       if(calShown) return;
       send("paid_click", { name:lead.name, whatsapp:lead.wa });
@@ -992,6 +1046,7 @@ function renderResult(){
     });
   };
   if(booked) return showBooked();
+  if(lead.cc === "OT"){ $("other-wa").addEventListener("click", () => send("wa_click", who())); return; }
   if(hot || calShown || payOpen){ if(!hot) $("open-cal").remove(); const paid = calShown; showPay(); if(paid){ $("paid").classList.add("ghost"); showCal(); } }
   else $("open-cal").onclick = () => { $("open-cal").remove(); showPay(); send("book_click", { name:lead.name, whatsapp:lead.wa }); };
 }
@@ -1001,11 +1056,11 @@ const slotText = iso => new Intl.DateTimeFormat(LANG === "ms" ? "ms-MY" : "en-GB
   weekday:"short", day:"numeric", month:"short", year:"numeric", hour:"numeric", minute:"2-digit", hour12:true }).format(new Date(iso));
 
 function showBooked(){
-  const t = T(), slot = booked && booked.start ? slotText(booked.start) : "";
-  const waLink = "https://wa.me/" + PAY.whatsapp + "?text=" + encodeURIComponent(t.payMsg(PAY.fee, lead.name, lead.wa, slot));
+  const t = T(), PY = payFor(), slot = booked && booked.start ? slotText(booked.start) : "";
+  const waLink = "https://wa.me/" + PAY.whatsapp + "?text=" + encodeURIComponent(t.payMsg(PY.cur + PY.fee, lead.name, lead.wa, slot, tzFor(t)));
   $("book").innerHTML = `<div class="booked"><div class="big">🎉</div>
       <h3 class="display" style="font-size:28px;margin:8px 0">${t.bookedH(esc(lead.name.split(" ")[0]))}</h3>
-      ${slot ? `<div class="slot"><span class="small">${t.slotLbl}</span><b>${slot}</b><span class="small">${t.slotTz}</span></div>` : ""}
+      ${slot ? `<div class="slot"><span class="small">${t.slotLbl}</span><b>${slot}</b><span class="small">${tzFor(t)}</span></div>` : ""}
     </div>
     <div class="pay">
       <div class="step-h">${t.waStep}</div>
