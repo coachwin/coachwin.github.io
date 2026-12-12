@@ -171,6 +171,8 @@ body.preview #app{padding-bottom:90px}
 .qnav .btn{flex:1 1 0;min-width:0;width:auto;padding:14px 12px}
 .qnav .btn.ghost{flex:0 0 auto;padding:14px 18px}
 .pay-keep{background:#fff4d6;border:1px solid #f2b600;border-radius:12px;padding:12px 14px;font-size:14px;line-height:1.45;margin:0 0 14px}
+.up-msg{margin-top:10px;text-align:center}.up-msg.bad{color:#b3261e}.up-msg a{color:inherit;font-weight:700}
+.btn.done{opacity:1;cursor:default}
 .pay-ref{background:var(--tint);border-left:4px solid var(--accent);border-radius:10px;padding:12px 14px;margin-bottom:16px;font-size:15px}
 .tip{background:#fff8d6;border-left:4px solid var(--yellow);border-radius:10px;padding:14px 16px}
 #cal{min-width:280px;height:700px;border-radius:16px;overflow:hidden;margin-top:10px}
@@ -424,21 +426,29 @@ const TEXT = {
     payWhoSG:n=>`Singapore payments are received by <b>${n}</b> on Coach Win's behalf, so that's the name you'll see.`,
     slotTzSG:"Singapore time",
     payStep:"Step 1 of 3: Pay the consultation fee",
-    payKeep:"<b>Don't close this page.</b> After you pay, screenshot your receipt and come back here to pick your time. If the page closes, just open the same link again. Your progress is saved on this phone.",
+    payKeep:"<b>Don't close this page.</b> After you pay, screenshot your receipt and upload it below to unlock the calendar. If the page closes, just open the same link again. Your progress is saved on this phone.",
     payScan:"Scan with any banking app or e-wallet (DuitNow QR)",
     payOr:"Or transfer to",
     payCopy:"Copy", payCopied:"Copied ✓",
     paySwift:"Paying from overseas? SWIFT code:",
     payRef:wa=>`In the <b>recipient reference</b>, type your WhatsApp number: <b>${wa}</b>. That's how I know the payment is yours.`,
-    payBtn:"I've paid. Choose my time →",
-    payMsg:(f,n,wa,slot,tz)=>`Hi Coach Win, I've paid ${f} and booked my consultation call.\nName: ${n}\nWhatsApp: ${wa}\n${slot ? `Call: ${slot} (${tz})\n` : ""}Receipt attached.`,
-    calStep:"Step 2 of 3: Pick a time for your call",
-    waStep:"Step 3 of 3: Send me your receipt on WhatsApp",
-    waP:"Tap below, then attach the screenshot of your payment receipt. I'll confirm your slot once I've checked it.",
-    waBtn:"Send my receipt on WhatsApp",
+    upStep:"Step 2 of 3: Upload your payment receipt",
+    upP:"Upload the screenshot or PDF of your receipt. The calendar opens as soon as it's uploaded.",
+    upBtn:"📎 Upload my receipt",
+    upBusy:"Uploading your receipt…",
+    upOk:"Receipt received ✓",
+    upErr:link=>`That didn't upload. Please try again, or <a href="${link}" target="_blank" rel="noopener">send it to me on WhatsApp</a> and I'll book you in.`,
+    upType:"Please upload a picture (screenshot) or PDF of your receipt.",
+    upBig:"That file is too big. Please upload a screenshot instead.",
+    upMsg:(n,wa)=>`Hi Coach Win, I've paid my consultation fee but couldn't upload the receipt on the page.\nName: ${n}\nWhatsApp: ${wa}\nReceipt attached.`,
+    payMsg:(f,n,wa,slot,tz)=>`Hi Coach Win, I've paid ${f} and booked my consultation call.\nName: ${n}\nWhatsApp: ${wa}\n${slot ? `Call: ${slot} (${tz})\n` : ""}Receipt uploaded on the page.`,
+    calStep:"Step 3 of 3: Pick a time for your call",
+    waStep:"I'm checking your payment",
+    waP:"Your slot is held for 30 minutes while I check your receipt. I'll confirm it on WhatsApp. Any questions, just message me.",
+    waBtn:"Message me on WhatsApp",
     slotLbl:"Your call", slotTz:"Malaysia time", slotWait:"Getting your booking details…",
-    waSent:"Sent it? I'll confirm your slot on WhatsApp soon. 🙏",
-    calNote:"Your slot is confirmed once I've checked your payment. Unpaid bookings are cancelled.",
+    waSent:"Thanks! I'll confirm your slot on WhatsApp soon. 🙏",
+    calNote:"Your slot is held for 30 minutes while I check your payment. If I don't receive it by then, the slot is released.",
     payPolicy:"You can reschedule once, at least 24 hours before the call. The fee isn't refunded if you miss the call.",
     disclaimer:"This assessment is for general education and isn't medical advice.",
     bookedH:n=>`You're booked, ${n}!`,
@@ -502,21 +512,29 @@ const TEXT = {
     payWhoSG:n=>`Bayaran Singapura diterima oleh <b>${n}</b> bagi pihak Coach Win, jadi nama itu yang anda akan nampak.`,
     slotTzSG:"waktu Singapura",
     payStep:"Langkah 1 daripada 3: Bayar yuran konsultasi",
-    payKeep:"<b>Jangan tutup halaman ini.</b> Selepas bayar, screenshot resit anda dan kembali ke sini untuk pilih masa. Jika halaman tertutup, buka semula link yang sama. Kemajuan anda disimpan dalam telefon ini.",
+    payKeep:"<b>Jangan tutup halaman ini.</b> Selepas bayar, screenshot resit anda dan muat naik di bawah untuk buka kalendar. Jika halaman tertutup, buka semula link yang sama. Kemajuan anda disimpan dalam telefon ini.",
     payScan:"Imbas dengan mana-mana aplikasi bank atau e-wallet (DuitNow QR)",
     payOr:"Atau pindahkan ke",
     payCopy:"Salin", payCopied:"Disalin ✓",
     paySwift:"Bayar dari luar negara? Kod SWIFT:",
     payRef:wa=>`Dalam <b>rujukan penerima</b>, taip nombor WhatsApp anda: <b>${wa}</b>. Itu cara saya tahu bayaran itu daripada anda.`,
-    payBtn:"Saya dah bayar. Pilih masa →",
-    payMsg:(f,n,wa,slot,tz)=>`Hi Coach Win, saya dah bayar ${f} dan tempah panggilan konsultasi.\nNama: ${n}\nWhatsApp: ${wa}\n${slot ? `Panggilan: ${slot} (${tz})\n` : ""}Resit dilampirkan.`,
-    calStep:"Langkah 2 daripada 3: Pilih masa panggilan anda",
-    waStep:"Langkah 3 daripada 3: Hantar resit anda di WhatsApp",
-    waP:"Tekan butang di bawah, kemudian lampirkan screenshot resit bayaran anda. Saya akan sahkan slot anda selepas menyemaknya.",
-    waBtn:"Hantar resit saya di WhatsApp",
+    upStep:"Langkah 2 daripada 3: Muat naik resit bayaran anda",
+    upP:"Muat naik screenshot atau PDF resit anda. Kalendar akan dibuka sebaik sahaja resit dimuat naik.",
+    upBtn:"📎 Muat naik resit saya",
+    upBusy:"Sedang memuat naik resit anda…",
+    upOk:"Resit diterima ✓",
+    upErr:link=>`Resit tidak berjaya dimuat naik. Sila cuba lagi, atau <a href="${link}" target="_blank" rel="noopener">hantar kepada saya di WhatsApp</a> dan saya akan tempahkan untuk anda.`,
+    upType:"Sila muat naik gambar (screenshot) atau PDF resit anda.",
+    upBig:"Fail terlalu besar. Sila muat naik screenshot.",
+    upMsg:(n,wa)=>`Hi Coach Win, saya dah bayar yuran konsultasi tetapi tak dapat muat naik resit di halaman.\nNama: ${n}\nWhatsApp: ${wa}\nResit dilampirkan.`,
+    payMsg:(f,n,wa,slot,tz)=>`Hi Coach Win, saya dah bayar ${f} dan tempah panggilan konsultasi.\nNama: ${n}\nWhatsApp: ${wa}\n${slot ? `Panggilan: ${slot} (${tz})\n` : ""}Resit sudah dimuat naik di halaman.`,
+    calStep:"Langkah 3 daripada 3: Pilih masa panggilan anda",
+    waStep:"Saya sedang menyemak bayaran anda",
+    waP:"Slot anda ditahan selama 30 minit sementara saya semak resit anda. Saya akan sahkan di WhatsApp. Ada soalan, mesej saja saya.",
+    waBtn:"Mesej saya di WhatsApp",
     slotLbl:"Panggilan anda", slotTz:"waktu Malaysia", slotWait:"Mendapatkan butiran tempahan…",
-    waSent:"Dah hantar? Saya akan sahkan slot anda di WhatsApp nanti. 🙏",
-    calNote:"Slot anda disahkan selepas saya semak bayaran anda. Tempahan tanpa bayaran akan dibatalkan.",
+    waSent:"Terima kasih! Saya akan sahkan slot anda di WhatsApp nanti. 🙏",
+    calNote:"Slot anda ditahan selama 30 minit sementara saya semak bayaran anda. Jika bayaran tidak diterima dalam tempoh itu, slot akan dilepaskan.",
     payPolicy:"Anda boleh tukar masa sekali, sekurang-kurangnya 24 jam sebelum panggilan. Yuran tidak dipulangkan jika anda tidak hadir.",
     disclaimer:"Penilaian ini untuk pendidikan umum, bukan nasihat perubatan.",
     bookedH:n=>`Tempahan berjaya, ${n}!`,
@@ -723,17 +741,17 @@ function renderGallery(){
 $("more-results").onclick = () => { galleryOpen = true; renderGallery(); };
 
 // state
-let step = 0, answers = {}, lead = {}, leadSent = false, calShown = false, gotDetails = false, startSent = false, payOpen = false, booked = null;   // booked = { slot } once they pick a time
+let step = 0, answers = {}, lead = {}, leadSent = false, calShown = false, gotDetails = false, startSent = false, payOpen = false, receipt = false, booked = null;   // booked = { slot } once they pick a time
 // saved on this phone so they can come back to the same link after paying in their bank app
 const SAVE_KEY = "quizSaved", SAVE_DAYS = 7;
-function saveState(){ if(PREVIEW) return; try { localStorage.setItem(SAVE_KEY, JSON.stringify({ lead, answers, step, leadSent, payOpen, calShown, booked, at: Date.now() })); } catch(e){} }
+function saveState(){ if(PREVIEW) return; try { localStorage.setItem(SAVE_KEY, JSON.stringify({ lead, answers, step, leadSent, payOpen, calShown, receipt, booked, at: Date.now() })); } catch(e){} }
 function loadState(){
   let saved; try { saved = JSON.parse(localStorage.getItem(SAVE_KEY)); } catch(e){}
   return saved && saved.lead && saved.lead.name && Date.now() - saved.at < SAVE_DAYS * 864e5 ? saved : null;
 }
 // put them back exactly where they stopped: the same question, or their result / payment step
 function resume(saved){
-  ({ lead, answers, payOpen, calShown } = saved); booked = saved.booked || null;
+  ({ lead, answers, payOpen, calShown } = saved); receipt = !!saved.receipt; booked = saved.booked || null;
   step = Math.min(saved.step || 0, QUESTIONS.length); leadSent = !!saved.leadSent || step === QUESTIONS.length;
   gotDetails = true; startSent = true;
   $("app").classList.add("open"); document.body.style.overflow = "hidden"; render();
@@ -751,10 +769,34 @@ function send(type, extra){
   fetch(CONFIG.sheetUrl, { method:"POST", mode:"no-cors", headers:{"Content-Type":"text/plain;charset=utf-8"}, body }).catch(()=>{});
 }
 
+// the payment receipt: phone screenshots are shrunk first so the upload is quick on mobile data
+const RECEIPT_TYPES = ["image/jpeg","image/png","image/webp","image/heic","image/heif","application/pdf"];
+const toB64 = b => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(",")[1]); r.onerror = no; r.readAsDataURL(b); });
+async function shrinkImage(f){
+  if(!/^image\//.test(f.type) || f.size < 500e3) return null;
+  try {
+    const img = await createImageBitmap(f), k = Math.min(1, 1800 / Math.max(img.width, img.height));
+    const c = document.createElement("canvas"); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+    c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+    return await new Promise(r => c.toBlob(r, "image/jpeg", 0.85));
+  } catch(e){ return null; }   // e.g. HEIC on a browser that can't read it: send the original
+}
+async function uploadReceipt(f){
+  const type = (f.type || "").toLowerCase();
+  if(!RECEIPT_TYPES.includes(type)) throw "type";
+  const small = await shrinkImage(f), blob = small || f, mime = small ? "image/jpeg" : type;
+  if(blob.size > 8e6) throw "big";
+  if(!CONFIG.sheetUrl) return new Promise(r => setTimeout(r, 900));   // preview / localhost: pretend it worked
+  const body = JSON.stringify({ type:"receipt", source:SRC, lang:LANG, name:lead.name, whatsapp:lead.wa, mime, file: await toB64(blob) });
+  const res = await fetch(CONFIG.sheetUrl, { method:"POST", headers:{"Content-Type":"text/plain;charset=utf-8"}, body });
+  const j = await res.json().catch(() => ({}));
+  if(!j.ok) throw "server";
+}
+
 function openQuiz(){
   const saved = loadState();
   if(saved && saved.step < QUESTIONS.length) return resume(saved);   // half-done: carry on, don't start over
-  step = 0; answers = {}; leadSent = false; calShown = false; gotDetails = false; startSent = false; payOpen = false; booked = null; clearState();
+  step = 0; answers = {}; leadSent = false; calShown = false; gotDetails = false; startSent = false; payOpen = false; receipt = false; booked = null; clearState();
   $("app").classList.add("open"); document.body.style.overflow = "hidden"; render(); send("open", {});
 }
 function closeQuiz(){ $("app").classList.remove("open"); document.body.style.overflow = ""; }
@@ -1056,20 +1098,38 @@ function renderResult(){
         <div class="pay-no"><span id="acc-no">${PAY.accNo}</span><button class="copy" id="copy-acc">${t.payCopy}</button></div>
         ${PAY.swift ? `<span class="small">${t.paySwift} <b>${PAY.swift}</b></span>` : ""}</div>`}
       <div class="pay-ref">${t.payRef(esc(lead.wa))}</div>
-      <button class="btn" id="paid" style="width:100%">${t.payBtn}</button>
       <p class="small" style="margin-top:12px">${t.payPolicy}</p>
+      <div class="step-h">${t.upStep}</div>
+      <p class="small" style="margin-bottom:12px">${t.upP}</p>
+      <input type="file" id="rc-file" accept="image/*,application/pdf" hidden>
+      <button class="btn" id="paid" style="width:100%">${t.upBtn}</button>
+      <p class="small up-msg" id="rc-msg" hidden></p>
     </div>`;
     $("copy-acc").onclick = () => { navigator.clipboard && navigator.clipboard.writeText((PY.sg ? PY.payNo : PAY.accNo).replace(/\s/g,"")); $("copy-acc").textContent = t.payCopied; };
-    $("paid").addEventListener("click", () => {
-      if(calShown) return;
-      send("paid_click", { name:lead.name, whatsapp:lead.wa });
-      $("paid").classList.add("ghost");
-      showCal(); saveState(); setTimeout(() => $("cal").previousElementSibling.previousElementSibling.scrollIntoView({behavior:"smooth"}), 300);
+    $("paid").addEventListener("click", () => { if(!calShown && !$("paid").disabled) $("rc-file").click(); });
+    $("rc-file").addEventListener("change", async e => {
+      const f = e.target.files && e.target.files[0]; e.target.value = "";
+      if(!f || calShown) return;
+      const btn = $("paid"), msg = $("rc-msg"), say = (h, bad) => { msg.innerHTML = h; msg.hidden = false; msg.classList.toggle("bad", !!bad); };
+      btn.disabled = true; btn.textContent = t.upBusy; msg.hidden = true;
+      try {
+        await uploadReceipt(f);
+        receiptDone();
+        showCal(); saveState(); setTimeout(() => $("cal").previousElementSibling.previousElementSibling.scrollIntoView({behavior:"smooth"}), 300);
+      } catch(err){
+        btn.disabled = false; btn.textContent = t.upBtn;
+        const wa = "https://wa.me/" + PAY.whatsapp + "?text=" + encodeURIComponent(t.upMsg(lead.name, lead.wa));
+        say(err === "type" ? t.upType : err === "big" ? t.upBig : t.upErr(wa), true);
+      }
     });
+  };
+  const receiptDone = () => {
+    receipt = true;
+    const btn = $("paid"); btn.disabled = true; btn.textContent = t.upOk; btn.classList.add("ghost", "done");
   };
   if(booked) return showBooked();
   if(lead.cc === "OT"){ $("other-wa").addEventListener("click", () => send("wa_click", who())); return; }
-  if(hot || calShown || payOpen){ if(!hot) $("open-cal").remove(); const paid = calShown; showPay(); if(paid){ $("paid").classList.add("ghost"); showCal(); } }
+  if(hot || calShown || payOpen){ if(!hot) $("open-cal").remove(); const paid = calShown; showPay(); if(paid){ receiptDone(); showCal(); } }
   else $("open-cal").onclick = () => { $("open-cal").remove(); showPay(); send("book_click", { name:lead.name, whatsapp:lead.wa }); };
 }
 
@@ -1135,9 +1195,9 @@ if(PREVIEW){
     { n:"Details screen", go:() => { gotDetails = false; } },
     ...QUESTIONS.map((q,i) => ({ n:`Question ${i+1} of ${TOTAL}`, go:() => { gotDetails = true; step = i; } })),
     { n:"Result", go:() => { gotDetails = true; step = TOTAL; payOpen = false; calShown = false; booked = null; }, to:".qtag" },
-    { n:"Step 1: Pay", go:() => { gotDetails = true; step = TOTAL; payOpen = true; calShown = false; booked = null; }, to:"#pay" },
-    { n:"Step 2: Pick a time", go:() => { gotDetails = true; step = TOTAL; payOpen = true; calShown = true; booked = null; }, to:"#cal" },
-    { n:"Step 3: WhatsApp receipt", go:() => { gotDetails = true; step = TOTAL; payOpen = true; calShown = true; booked = { start: at11.toISOString() }; }, to:"#book" }
+    { n:"Steps 1-2: Pay + upload receipt", go:() => { gotDetails = true; step = TOTAL; payOpen = true; calShown = false; booked = null; }, to:"#pay" },
+    { n:"Step 3: Pick a time", go:() => { gotDetails = true; step = TOTAL; payOpen = true; calShown = true; booked = null; }, to:"#cal" },
+    { n:"Booked: checking payment", go:() => { gotDetails = true; step = TOTAL; payOpen = true; calShown = true; booked = { start: at11.toISOString() }; }, to:"#book" }
   ];
   let cur = 0;
   const last = () => lead.cc === "OT" ? TOTAL + 1 : SCREENS.length - 1;   // "Other" never sees the payment steps
