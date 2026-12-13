@@ -151,6 +151,9 @@ footer{background:var(--dark);color:#8a8a8a;text-align:center;font-size:13px;pad
 .price s{color:var(--ink2);font-size:18px}
 .price b{font:800 28px Inter,sans-serif;color:var(--accent)}
 .price-tag{background:var(--dark);color:var(--yellow);border-radius:999px;padding:3px 10px;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.5px}
+.gets{background:#f4f7f4;border-radius:10px;padding:12px 14px;margin:0 0 10px;font-size:15px}
+.gets ul{list-style:none;margin:8px 0 0;padding:0}.gets li{margin:6px 0;line-height:1.4}
+.cap{margin:0 0 4px}
 .fee-note{background:#fff8d6;border-radius:10px;padding:10px 14px;font-size:15px;margin:10px 0 16px}
 .step-h{font-weight:800;font-size:17px;margin:18px 0 10px;padding-top:14px;border-top:1px solid var(--line)}
 .pay-qr{display:block;width:100%;max-width:260px;margin:0 auto 6px;border-radius:14px;border:1px solid var(--line)}
@@ -416,6 +419,10 @@ const TEXT = {
     softP:"When you're ready to find the real root cause and get a plan built around you, book a one-on-one call with me.",
     bookBtn:"Reserve my call →",
     feeNote:(f,full,c)=>`<div class="price">${full ? `<s>${c}${full}</s> ` : ""}<b>${c}${f}</b> <span class="price-tag">First consultation</span></div>Your ${c}${f} is fully deducted from your program if you join.`,
+    callH:"What you get on the call",
+    callList:["Your real root cause, found from your answers","A simple plan for your food, workouts and mindset that you keep, even if you don't join","A realistic timeline to reach your goal"],
+    capNote:"I only take <b>5 consultation calls a day</b>, so slots go fast.",
+    slotAsk:"None of the times suit you? Book the nearest slot, then WhatsApp me the time you'd prefer and I'll do my best to arrange it. Paid bookings get priority.",
     ccOther:"Other",
     otherH:"Calls are open for Malaysia & Singapore only right now",
     otherP:"I'm only taking clients in Malaysia and Singapore at the moment. Message me on WhatsApp and I'll let you know when spots open in your country.",
@@ -502,6 +509,10 @@ const TEXT = {
     softP:"Bila anda dah bersedia untuk cari punca sebenar dan dapatkan pelan yang dibina khas untuk anda, tempah panggilan 1-dengan-1 dengan saya.",
     bookBtn:"Tempah panggilan saya →",
     feeNote:(f,full,c)=>`<div class="price">${full ? `<s>${c}${full}</s> ` : ""}<b>${c}${f}</b> <span class="price-tag">Konsultasi pertama</span></div>${c}${f} anda ditolak sepenuhnya daripada yuran program jika anda sertai.`,
+    callH:"Apa yang anda dapat dalam panggilan",
+    callList:["Punca sebenar anda, dikenal pasti daripada jawapan anda","Pelan ringkas untuk pemakanan, senaman dan mindset yang anda simpan, walaupun anda tak sertai","Jangka masa yang realistik untuk capai matlamat anda"],
+    capNote:"Saya hanya ambil <b>5 panggilan konsultasi sehari</b>, jadi slot cepat penuh.",
+    slotAsk:"Tiada masa yang sesuai? Tempah slot yang paling dekat, kemudian WhatsApp saya masa pilihan anda dan saya akan cuba aturkan. Tempahan yang dah bayar diberi keutamaan.",
     ccOther:"Lain-lain",
     otherH:"Panggilan dibuka untuk Malaysia & Singapura sahaja buat masa ini",
     otherP:"Saya hanya terima klien di Malaysia dan Singapura buat masa ini. Mesej saya di WhatsApp dan saya akan beritahu bila slot dibuka untuk negara anda.",
@@ -1022,6 +1033,8 @@ function renderResult(){
     i === 0 ? `<li><i>🔎</i><span>${L(r)}</span></li>` : `<li class="locked"><i>🔒</i><span>${L(r)}</span></li>`).join("");
 
   const PY = payFor();
+  const pitch = `<div class="gets"><b>${t.callH}</b><ul>${t.callList.map(x => `<li>✅ ${x}</li>`).join("")}</ul></div>
+      <p class="small cap">⏳ ${t.capNote}</p><p class="small" style="margin-bottom:14px">${t.slotAsk}</p>`;
   const bookBlock = lead.cc === "OT" ? `
     <div class="r-card" id="book">
       <h3>${t.tipH}</h3>
@@ -1034,6 +1047,7 @@ function renderResult(){
       <h3 class="display" style="font-size:26px">${t.bookH(first)}</h3>
       <p>${t.bookP}</p>
       <div class="fee-note">${t.feeNote(PY.fee, PY.fullFee, PY.cur)}</div>
+      ${pitch}
       <div id="pay"></div>
       <div id="cal" style="display:none"></div>
     </div>` : `
@@ -1042,6 +1056,7 @@ function renderResult(){
       <div class="tip">${L(TIPS[weakest])}</div>
       <p style="margin:18px 0 8px">${t.softP}</p>
       <div class="fee-note">${t.feeNote(PY.fee, PY.fullFee, PY.cur)}</div>
+      ${pitch}
       <button class="btn" id="open-cal" style="width:100%">${t.bookBtn}</button>
       <div id="pay"></div>
       <div id="cal" style="display:none"></div>
@@ -1070,7 +1085,7 @@ function renderResult(){
 
   const showCal = () => {
     const el = $("cal"); el.style.display = "block"; calShown = true;
-    el.insertAdjacentHTML("beforebegin", `<div class="step-h">${t.calStep}</div><p class="small" style="margin-bottom:10px">${t.calNote}</p>`);
+    el.insertAdjacentHTML("beforebegin", `<div class="step-h">${t.calStep}</div><p class="small" style="margin-bottom:6px">${t.calNote}</p><p class="small" style="margin-bottom:10px">${t.slotAsk}</p>`);
     const go = () => Calendly.initInlineWidget({
       // details go in the link itself: Calendly's own "prefill" option arrives too early and the form misses it
       url: CONFIG.calendly + "?" + Object.entries({ hide_gdpr_banner: 1, primary_color: "e30613", name: lead.name, email: lead.email, a1: summary })
@@ -1082,6 +1097,7 @@ function renderResult(){
   };
   // step 1: pay. Step 2 (the calendar) appears once they say they've paid
   const showPay = () => {
+    if(!receipt && !PREVIEW && !window.__payViewSent){ window.__payViewSent = true; send("pay_view", { name:lead.name, whatsapp:lead.wa }); }   // who actually reaches the payment box
     payOpen = true; saveState();
     $("pay").innerHTML = `<div class="pay">
       <div class="step-h">${t.payStep}</div>
