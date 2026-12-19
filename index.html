@@ -870,11 +870,13 @@ function renderQuestion(q){
   $("stage").querySelectorAll(".opt").forEach(b => b.onclick = () => {
     answers[q.id] = +b.dataset.v;
     $("stage").querySelectorAll(".opt").forEach(o => o.classList.toggle("sel", o === b)); lockNext("q-next", true);
-    setTimeout(nextStep, 180);   // tapping an answer still moves on by itself
+    autoNext();   // tapping an answer still moves on by itself
   });
 }
 
 function nextStep(){ halfway(); step++; render(); }
+// tapping an answer moves on by itself, but only if they haven't already pressed Next (otherwise a question gets skipped)
+function autoNext(){ const at = step; setTimeout(() => { if(step === at) nextStep(); }, 180); }
 
 // typed answers: answers[q.id] is { fieldKey: "what they typed" }
 const drafts = {};   // typed text kept if they switch language mid-question
@@ -912,7 +914,7 @@ function renderYesNo(q, html){
     $("stage").querySelectorAll("[data-v]").forEach(b => b.classList.toggle("sel", sel.has(+b.dataset.v)));
     lockNext("yn-go", choice === false || (choice === true && sel.size > 0));
   };
-  $("stage").querySelector('[data-yn="0"]').onclick = () => { choice = false; sel.clear(); answers[q.id] = []; sync(); setTimeout(nextStep, 180); };
+  $("stage").querySelector('[data-yn="0"]').onclick = () => { choice = false; sel.clear(); answers[q.id] = []; sync(); autoNext(); };
   $("stage").querySelector('[data-yn="1"]').onclick = () => { choice = true; sync(); };
   $("stage").querySelectorAll("[data-v]").forEach(b => b.onclick = () => { const v = +b.dataset.v; sel.has(v) ? sel.delete(v) : sel.add(v); sync(); });
   $("yn-go").onclick = () => { if(choice === false){ answers[q.id] = []; return nextStep(); } if(!sel.size) return; answers[q.id] = [...sel].sort((a,b)=>a-b); nextStep(); };
@@ -991,7 +993,8 @@ function renderContact(){
 function score(){
   const s = {}, m = {};
   QUESTIONS.filter(q => q.pillar).forEach(q => {
-    const pts = q.type === "scale" ? q.score(answers[q.id]) : q.a[answers[q.id]][1];
+    const v = answers[q.id];
+    const pts = v === undefined ? 0 : q.type === "scale" ? q.score(v) : q.a[v][1];
     s[q.pillar] = (s[q.pillar]||0) + pts;
     m[q.pillar] = (m[q.pillar]||0) + 3;
   });
@@ -1016,6 +1019,7 @@ function qualifies(){
 // answers are always saved in English, so your Sheet and Calendly stay in one language
 function answerEN(id){
   const q = QUESTIONS.find(x => x.id === id), v = answers[id];
+  if(v === undefined) return "-";
   if(q.type === "scale") return v + "/10";
   if(q.type === "multi") return v.map(i => q.a[i].en).join("; ");
   if(q.type === "yesno") return v.length ? "Yes: " + v.map(i => q.a[i].en).join(", ") : "No";
