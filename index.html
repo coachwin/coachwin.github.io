@@ -176,13 +176,6 @@ body.preview #app{padding-bottom:90px}
 .pay-keep{background:#fff4d6;border:1px solid #f2b600;border-radius:12px;padding:12px 14px;font-size:14px;line-height:1.45;margin:0 0 14px}
 .up-msg{margin-top:10px;text-align:center}.up-msg.bad{color:#b3261e}.up-msg a{color:inherit;font-weight:700}
 .btn.done{opacity:1;cursor:default}
-.plan{margin:12px 0 0;padding-left:22px;display:grid;gap:10px;line-height:1.5}.plan li::marker{font-weight:800;color:var(--accent)}
-.back-link{display:inline-block;margin:0 0 12px;padding:0;border:0;background:none;color:var(--ink);font:600 15px Inter,sans-serif;cursor:pointer;opacity:.75}
-.lock-more{display:block;margin-top:14px;padding:0;border:0;background:none;color:var(--accent);font:700 15px Inter,sans-serif;cursor:pointer;text-align:left}
-.sticky-cta{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:90;max-width:560px;margin:0 auto;transition:transform .25s,opacity .25s}
-.sticky-cta .btn{width:100%}
-.sticky-cta.hide{transform:translateY(160%);opacity:0;pointer-events:none}
-body.preview .sticky-cta{bottom:84px}
 .pay-ref{background:var(--tint);border-left:4px solid var(--accent);border-radius:10px;padding:12px 14px;margin-bottom:16px;font-size:15px}
 .tip{background:#fff8d6;border-left:4px solid var(--yellow);border-radius:10px;padding:14px 16px}
 #cal{min-width:280px;height:700px;border-radius:16px;overflow:hidden;margin-top:10px}
@@ -363,7 +356,7 @@ const CONFIG = {
   },
   // people who pick Singapore (+65) on the details screen pay by PayNow instead
   paymentSG: {
-    fee: 50, fullFee: 150, cur: "S$",
+    fee: 20, fullFee: 150, cur: "S$",
     qr: "img/paynow-sg.png",
     payName: "Pei Xuan", payNo: "8940 0200"   // PayNow recipient name and number
   },
@@ -421,16 +414,13 @@ const TEXT = {
     rootsH:p=>`What usually causes weak ${p}`, rootsHStrong:"Where people with your score usually get stuck",
     rootsSub:"There are 4 common root causes. Everyone's mix is different, and finding yours is what the call is for.",
     bookH:n=>`Let's find your root cause, ${n}.`,
+    bookP:"Book a <b>one-on-one consultation call</b> with me. We'll go through your answers, find what's really behind your weight, and I'll show you how my program fixes it.",
     tipH:"Start with this tip",
+    softP:"When you're ready to find the real root cause and get a plan built around you, book a one-on-one call with me.",
     bookBtn:"Reserve my call →",
-    hookBtn:"Book my 1-on-1 consultation call →",
-    askH:"Would you like a one-on-one consultation call with me?",
-    askP:"We'll go through your answers, find what's really behind your weight, and I'll show you how my program fixes it.",
-    bookPageTag:"Book your call",
-    planH:"Here's what we'll do on the call",
-    plan:["We'll go through your lifestyle, eating habits, medical conditions, struggles and goals to find the <b>real root cause</b> of your weight issue.","I'll show you exactly <b>how I can help you</b> in my program.","If you're ready, you can start. If you're not, no problem. <b>Either way, you'll leave the call with real value.</b>"], backToResult:"← Back to my result",
-    lockMore:n=>`🔒 Unlock the other ${n} on your call →`,
     feeNote:(f,full,c)=>`<div class="price">${full ? `<s>${c}${full}</s> ` : ""}<b>${c}${f}</b> <span class="price-tag">First consultation</span></div>Your ${c}${f} is fully deducted from your program if you join.`,
+    callH:"What you get on the call",
+    callList:["Your real root cause, found from your answers","A simple plan for your food, workouts and mindset that you keep, even if you don't join","A realistic timeline to reach your goal"],
     capNote:"I only take <b>5 consultation calls a day</b>, so slots go fast.",
     slotAsk:"None of the times suit you? Book the nearest slot, then WhatsApp me the time you'd prefer and I'll do my best to arrange it. Paid bookings get priority.",
     ccOther:"Other",
@@ -514,16 +504,13 @@ const TEXT = {
     rootsH:p=>`Punca biasa bahagian ${p} lemah`, rootsHStrong:"Di mana orang dengan skor macam anda biasanya tersekat",
     rootsSub:"Ada 4 punca biasa. Gabungan setiap orang berbeza, dan panggilan itulah untuk cari punca anda.",
     bookH:n=>`Jom cari punca sebenar anda, ${n}.`,
+    bookP:"Tempah <b>panggilan konsultasi 1-dengan-1</b> dengan saya. Kita akan semak jawapan anda, cari apa sebenarnya punca berat anda, dan saya tunjuk bagaimana program saya boleh baikinya.",
     tipH:"Mulakan dengan tip ini",
+    softP:"Bila anda dah bersedia untuk cari punca sebenar dan dapatkan pelan yang dibina khas untuk anda, tempah panggilan 1-dengan-1 dengan saya.",
     bookBtn:"Tempah panggilan saya →",
-    hookBtn:"Tempah panggilan konsultasi 1-on-1 saya →",
-    askH:"Nak buat panggilan konsultasi 1-on-1 dengan saya?",
-    askP:"Kita akan semak jawapan anda, cari apa sebenarnya punca berat badan anda, dan saya akan tunjuk bagaimana program saya menyelesaikannya.",
-    bookPageTag:"Tempah panggilan anda",
-    planH:"Ini yang kita akan buat dalam panggilan",
-    plan:["Kita akan semak gaya hidup, tabiat makan, keadaan kesihatan, cabaran dan matlamat anda untuk cari <b>punca sebenar</b> masalah berat badan anda.","Saya akan tunjuk dengan jelas <b>bagaimana saya boleh bantu anda</b> dalam program saya.","Jika anda dah bersedia, anda boleh mula. Jika belum, tiada masalah. <b>Apa pun keputusan anda, anda tetap dapat nilai daripada panggilan ini.</b>"], backToResult:"← Kembali ke keputusan saya",
-    lockMore:n=>`🔒 Buka ${n} lagi dalam panggilan anda →`,
     feeNote:(f,full,c)=>`<div class="price">${full ? `<s>${c}${full}</s> ` : ""}<b>${c}${f}</b> <span class="price-tag">Konsultasi pertama</span></div>${c}${f} anda ditolak sepenuhnya daripada yuran program jika anda sertai.`,
+    callH:"Apa yang anda dapat dalam panggilan",
+    callList:["Punca sebenar anda, dikenal pasti daripada jawapan anda","Pelan ringkas untuk pemakanan, senaman dan mindset yang anda simpan, walaupun anda tak sertai","Jangka masa yang realistik untuk capai matlamat anda"],
     capNote:"Saya hanya ambil <b>5 panggilan konsultasi sehari</b>, jadi slot cepat penuh.",
     slotAsk:"Tiada masa yang sesuai? Tempah slot yang paling dekat, kemudian WhatsApp saya masa pilihan anda dan saya akan cuba aturkan. Tempahan yang dah bayar diberi keutamaan.",
     ccOther:"Lain-lain",
@@ -1050,8 +1037,8 @@ function renderResult(){
     i === 0 ? `<li><i>🔎</i><span>${L(r)}</span></li>` : `<li class="locked"><i>🔒</i><span>${L(r)}</span></li>`).join("");
 
   const PY = payFor();
-  const bookPage = lead.cc !== "OT" && !!(payOpen || calShown || booked);
-  const cta = lead.cc !== "OT" && !booked, locked = ROOTS[weakest].length - 1;
+  const pitch = `<div class="gets"><b>${t.callH}</b><ul>${t.callList.map(x => `<li>✅ ${x}</li>`).join("")}</ul></div>
+      <p class="small cap">⏳ ${t.capNote}</p><p class="small" style="margin-bottom:14px">${t.slotAsk}</p>`;
   const bookBlock = lead.cc === "OT" ? `
     <div class="r-card" id="book">
       <h3>${t.tipH}</h3>
@@ -1061,37 +1048,25 @@ function renderResult(){
       <a class="btn" id="other-wa" href="https://wa.me/${PAY.whatsapp}?text=${encodeURIComponent(t.otherMsg(lead.name, lead.wa))}" target="_blank" rel="noopener" style="width:100%">${t.otherBtn}</a>
     </div>` : hot ? `
     <div class="r-card" id="book">
-      <h3 class="display" style="font-size:26px">${t.askH}</h3>
-      <p style="margin:8px 0 16px">${t.askP}</p>
-      <button class="btn" id="open-cal" style="width:100%">${t.hookBtn}</button>
+      <h3 class="display" style="font-size:26px">${t.bookH(first)}</h3>
+      <p>${t.bookP}</p>
+      <div class="fee-note">${t.feeNote(PY.fee, PY.fullFee, PY.cur)}</div>
+      ${pitch}
+      <div id="pay"></div>
+      <div id="cal" style="display:none"></div>
     </div>` : `
     <div class="r-card" id="book">
       <h3>${t.tipH}</h3>
       <div class="tip">${L(TIPS[weakest])}</div>
-      <h3 style="margin-top:18px">${t.askH}</h3>
-      <p style="margin:8px 0 16px">${t.askP}</p>
-      <button class="btn" id="open-cal" style="width:100%">${t.hookBtn}</button>
+      <p style="margin:18px 0 8px">${t.softP}</p>
+      <div class="fee-note">${t.feeNote(PY.fee, PY.fullFee, PY.cur)}</div>
+      ${pitch}
+      <button class="btn" id="open-cal" style="width:100%">${t.bookBtn}</button>
+      <div id="pay"></div>
+      <div id="cal" style="display:none"></div>
     </div>`;
 
   const order = ["nutrition","exercise","mindset"];
-  if(bookPage){
-    // the booking page: steps 1-3 live on their own screen, after they tap Reserve
-    $("stage").innerHTML = `<div class="fade">
-      ${!calShown && !receipt && !booked ? `<button class="back-link" id="back-result">${t.backToResult}</button>` : ""}
-      <div class="qtag">${t.bookPageTag}</div>
-      <h2 class="display qtitle">${t.bookH(first)}</h2>
-      ${!booked ? `<div class="r-card"><h3>${t.planH}</h3><ol class="plan">${t.plan.map(x => `<li>${x}</li>`).join("")}</ol></div>` : ""}
-      <div class="r-card" id="book">
-        <div class="fee-note" style="margin-top:0">${t.feeNote(PY.fee, PY.fullFee, PY.cur)}</div>
-        <p class="small cap">⏳ ${t.capNote}</p>
-        <div id="pay"></div>
-        <div id="cal" style="display:none"></div>
-      </div>
-      <p class="small" style="text-align:center;margin-top:10px">${t.disclaimer}</p>
-    </div>`;
-    const back = $("back-result");
-    if(back) back.onclick = () => { payOpen = false; saveState(); render(); $("app").scrollTop = 0; };
-  } else
   $("stage").innerHTML = `<div class="fade">
     <div class="qtag">${t.rTag}</div>
     <h2 class="display qtitle">${allStrong ? t.rStrong(first) : t.rWeak(first, P)}</h2>
@@ -1105,28 +1080,12 @@ function renderResult(){
       <h3>${allStrong ? t.rootsHStrong : t.rootsH(P.toLowerCase())}</h3>
       <p class="small">${t.rootsSub}</p>
       <ul class="roots">${rootsHTML}</ul>
-      ${cta ? `<button class="lock-more go-book">${t.lockMore(locked)}</button>` : ""}
     </div>
     ${bookBlock}
     <p class="small" style="text-align:center;margin-top:10px">${t.disclaimer}</p>
-    ${cta ? `<div style="height:84px"></div><div class="sticky-cta" id="sticky-cta"><button class="btn go-book">${t.bookBtn}</button></div>` : ""}
   </div>`;
 
   requestAnimationFrame(() => setTimeout(() => document.querySelectorAll(".bar span").forEach(b => b.style.width = b.dataset.w + "%"), 60));
-
-  // hook buttons: open the booking step (if it isn't open yet) and jump to it
-  const openBooking = ev => {
-    if(!PREVIEW) send(ev, { name:lead.name, whatsapp:lead.wa });
-    payOpen = true; saveState(); render(); $("app").scrollTop = 0;
-  };
-  document.querySelectorAll(".go-book").forEach(b => b.addEventListener("click", () => openBooking("hook_click")));
-  // floating button hides once the booking box is on screen
-  const sticky = $("sticky-cta");
-  if(sticky && !bookPage && "IntersectionObserver" in window){
-    const seen = new Set();   // hidden while the booking card is on screen
-    const io = new IntersectionObserver(es => { es.forEach(e => e.isIntersecting ? seen.add(e.target) : seen.delete(e.target)); sticky.classList.toggle("hide", seen.size > 0); }, { root:$("app"), threshold:0.15 });
-    io.observe($("book"));
-  }
 
   const showCal = () => {
     const el = $("cal"); el.style.display = "block"; calShown = true;
@@ -1190,8 +1149,8 @@ function renderResult(){
   };
   if(booked) return showBooked();
   if(lead.cc === "OT"){ $("other-wa").addEventListener("click", () => send("wa_click", who())); return; }
-  if(bookPage){ const paid = calShown; showPay(); if(paid){ receiptDone(); showCal(); } }
-  else $("open-cal").onclick = () => openBooking("book_click");
+  if(hot || calShown || payOpen){ if(!hot) $("open-cal").remove(); const paid = calShown; showPay(); if(paid){ receiptDone(); showCal(); } }
+  else $("open-cal").onclick = () => { $("open-cal").remove(); showPay(); send("book_click", { name:lead.name, whatsapp:lead.wa }); };
 }
 
 // step 3: after they book, send the receipt on WhatsApp with their date and time filled in
@@ -1277,7 +1236,7 @@ if(PREVIEW){
   };
   // the page's own buttons (answer, Next, Back) still work: keep the bar's counter in step with them
   const baseRender = render;
-  render = () => { baseRender(); if(!gotDetails) cur = 0; else if(step < TOTAL) cur = step + 1; else if(cur <= TOTAL + 1) cur = payOpen ? Math.max(cur, TOTAL + 2) : TOTAL + 1;
+  render = () => { baseRender(); if(!gotDetails) cur = 0; else if(step < TOTAL) cur = step + 1; else if(cur <= TOTAL) cur = TOTAL + 1;
     if($("pv-name")) label(); };
   $("pv-back").onclick = () => show(cur - 1);
   $("pv-next").onclick = () => show(cur + 1);
